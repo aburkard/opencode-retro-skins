@@ -1,0 +1,2353 @@
+/* ===== RETRO SKINS: SETTINGS GALLERY & AUTHENTIC BOTTOM TASKBARS ===== */
+
+.rs-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  padding: 14px;
+}
+
+.rs-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1.5px solid var(--v2-border-border-base);
+  background: var(--v2-background-bg-base);
+  color: var(--v2-text-text-base);
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    transform 120ms ease;
+}
+
+.rs-card:hover {
+  border-color: var(--v2-border-border-strong);
+  transform: translateY(-1px);
+}
+
+.rs-card[data-active="true"] {
+  border-color: var(--v2-background-bg-accent);
+  box-shadow: 0 0 0 2px var(--v2-background-bg-accent);
+}
+
+.rs-mini {
+  height: 78px;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--v2-border-border-muted);
+}
+
+.rs-mini-win {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.rs-mini-title {
+  height: 16px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.rs-mini-dots {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.rs-mini-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+}
+
+.rs-mini-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.rs-mini-side {
+  width: 28%;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rs-mini-side-line {
+  height: 4px;
+  width: 82%;
+  opacity: 0.55;
+}
+
+.rs-mini-canvas {
+  flex: 1;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.rs-mini-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rs-mini-line {
+  height: 4px;
+  opacity: 0.3;
+}
+
+.rs-mini-cta {
+  align-self: flex-end;
+  padding: 1px 7px;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 13px;
+}
+
+.rs-card-meta {
+  padding: 9px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rs-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rs-card-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--v2-text-text-base);
+}
+
+.rs-card-era {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--v2-background-bg-layer-02);
+  color: var(--v2-text-text-muted);
+  flex-shrink: 0;
+}
+
+.rs-card-desc {
+  font-size: 11px;
+  line-height: 1.38;
+  color: var(--v2-text-text-muted);
+}
+
+/* ===== WINDOW.BOTTOM RETRO TASKBARS & STATUS BARS ===== */
+
+.rs-bar {
+  width: 100%;
+  height: 29px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  user-select: none;
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 1;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.rs-bar-spacer {
+  flex: 1;
+  min-width: 8px;
+}
+
+.rs-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.rs-bar-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 1. Windows XP Luna Taskbar */
+.rs-bar--xp-luna {
+  padding: 0;
+  gap: 0;
+  height: 40px;
+  background: linear-gradient(
+    180deg,
+    #3168d5 0%,
+    #4993e6 8%,
+    #2663d8 15%,
+    #225ad4 52%,
+    #1e52c4 90%,
+    #1941a5 100%
+  );
+  border-top: 1px solid #4a94ec;
+  color: #ffffff;
+  font-family: "Tahoma", "Verdana", sans-serif;
+}
+
+.rs-xp-start {
+  height: 100%;
+  padding: 0 20px 0 12px;
+  margin-right: 8px;
+  gap: 6px;
+  flex: none;
+  background: linear-gradient(
+    180deg,
+    #78cf66 0%,
+    #3fa63f 10%,
+    #3a993a 50%,
+    #2d852d 90%,
+    #226b22 100%
+  );
+  border-radius: 0 15px 15px 0 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    inset -2px 0 3px rgba(0, 48, 0, 0.35),
+    2px 0 4px rgba(0, 20, 80, 0.42);
+  color: #ffffff;
+  font-family: "Trebuchet MS", "Tahoma", sans-serif;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 700;
+  text-shadow: 1px 1px 2px rgba(0, 48, 0, 0.72);
+}
+.rs-xp-start:hover {
+  filter: brightness(1.09);
+}
+.rs-xp-start:active,
+.rs-xp-start[data-open="true"] {
+  background: linear-gradient(
+    180deg,
+    #1f641f 0%,
+    #2b7f2b 18%,
+    #318a31 65%,
+    #3b973b 100%
+  );
+  box-shadow:
+    inset 1px 2px 3px rgba(0, 32, 0, 0.65),
+    inset -1px 0 2px rgba(140, 220, 130, 0.3);
+  filter: none;
+}
+
+.rs-tasklist {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 2px;
+  overflow: hidden;
+}
+
+.rs-task-ico {
+  flex: none;
+  display: block;
+}
+
+.rs-task-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px !important;
+  margin-left: auto;
+}
+.rs-task-dot--running {
+  background: #6eff7a;
+  box-shadow: 0 0 4px rgba(110, 255, 122, 0.85);
+}
+.rs-task-dot--running-w95 {
+  background: #008000;
+  border-radius: 0 !important;
+}
+
+/* Windows XP Luna taskbar window buttons (raised inactive, pressed-in active, orange attention) */
+.rs-xp-task {
+  flex: 1 1 160px;
+  min-width: 108px;
+  max-width: 196px;
+  height: 29px;
+  padding: 0 9px;
+  gap: 6px;
+  justify-content: flex-start;
+  border-radius: 3px !important;
+  background: linear-gradient(
+    180deg,
+    #5294f8 0%,
+    #3c81f3 14%,
+    #3576ec 86%,
+    #2963d8 100%
+  );
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.34),
+    inset -1px -1px 0 rgba(12, 48, 140, 0.45),
+    0 0 0 1px #1749b8;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+}
+.rs-xp-group {
+  flex: 0 0 auto;
+  min-width: 96px;
+  max-width: 126px;
+  font-weight: 600;
+}
+.rs-grp-caret {
+  margin-left: auto;
+  font-size: 10px;
+  opacity: 0.9;
+}
+.rs-xp-task:hover {
+  background: linear-gradient(
+    180deg,
+    #68a6ff 0%,
+    #4e91fa 16%,
+    #4084f2 86%,
+    #316ee0 100%
+  );
+}
+.rs-xp-task[data-active="true"] {
+  background: linear-gradient(
+    180deg,
+    #1640a0 0%,
+    #1c4fbe 18%,
+    #1e54c8 86%,
+    #1844a8 100%
+  );
+  box-shadow:
+    inset 1px 1px 2px rgba(0, 12, 56, 0.72),
+    inset -1px -1px 0 rgba(110, 170, 255, 0.3),
+    0 0 0 1px #0e348c;
+  font-weight: 700;
+}
+.rs-xp-task[data-attention="true"] {
+  background: linear-gradient(180deg, #ffbe55 0%, #f28e20 48%, #d96c06 100%);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 248, 220, 0.65),
+    0 0 0 1px #9e4b00;
+  font-weight: 700;
+}
+
+.rs-xp-tray {
+  flex: none;
+  height: 100%;
+  padding: 0 12px 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(
+    180deg,
+    #16adef 0%,
+    #0f8ee4 14%,
+    #0e87df 86%,
+    #0b6fc2 100%
+  );
+  border-left: 1px solid #0b4d9c;
+  box-shadow: inset 1px 1px 0 rgba(150, 225, 255, 0.45);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-tray-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px !important;
+  background: transparent;
+  cursor: pointer;
+}
+.rs-tray-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.rs-tray-clock {
+  white-space: nowrap;
+}
+
+/* 2. Mac OS X 10.2 Jaguar Aqua — Authentic 24px Finder / Safari Window Status Bar */
+.rs-bar--macos-aqua {
+  height: 24px;
+  padding: 0 4px 0 10px;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #f3f3f3 0%, #e4e4e4 52%, #d9d9d9 100%);
+  border-top: 1px solid #9e9e9e;
+  box-shadow: inset 0 1px 0 #ffffff;
+  color: #3a3a3a;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  font-family: "Lucida Grande", "Helvetica Neue", sans-serif;
+  font-size: 11px;
+}
+
+.rs-aqua-status-left {
+  width: 68px;
+  flex: none;
+}
+
+.rs-aqua-status-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.rs-aqua-status-right {
+  width: 78px;
+  height: 100%;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.rs-aqua-status-btn {
+  height: 17px;
+  padding: 0 8px;
+  border-radius: 9999px !important;
+  border: 1px solid #949494;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #efefef 48%,
+    #dedede 52%,
+    #f3f3f3 100%
+  );
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1px 0 rgba(255, 255, 255, 0.7);
+  color: #242424;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+.rs-aqua-status-btn:hover {
+  border-color: #1c5199;
+  background: linear-gradient(
+    180deg,
+    #7ec2ff 0%,
+    #2b84f2 50%,
+    #156ee0 52%,
+    #6ac8ff 100%
+  );
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(0, 35, 92, 0.55);
+}
+
+.rs-mac-resize-grip {
+  flex: none;
+  display: block;
+  align-self: flex-end;
+  margin-bottom: 3px;
+  margin-right: 3px;
+}
+
+/* 2b. Mac OS X 10.3 Panther / iTunes 4 / Finder Brushed Metal Continuous Chassis Footer */
+.rs-bar--macos-brushed-metal {
+  height: 34px;
+  padding: 0 2px 0 9px;
+  justify-content: space-between;
+  gap: 10px;
+  background-color: #c7c7c7;
+  background-image: var(--rs-metal-bg);
+  background-size:
+    100vw 100%,
+    512px 128px;
+  background-repeat: no-repeat, repeat;
+  background-attachment: fixed, fixed;
+  background-position:
+    0 0,
+    0 0;
+  border-top: none;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  color: #1c1c1c;
+  font-family: "Lucida Grande", "Helvetica Neue", sans-serif;
+  font-size: 11px;
+}
+
+.rs-bar--macos-brushed-metal .rs-mac-resize-grip {
+  margin-bottom: 1px;
+  margin-right: 0;
+}
+
+.rs-metal-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+.rs-metal-mini-btn {
+  width: 28px;
+  height: 21px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 4px !important;
+  border: 1px solid #6e6e6e;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f4f4f4 22%,
+    #e3e3e3 64%,
+    #d3d3d3 92%,
+    #dfdfdf 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.62);
+  color: #323232;
+  line-height: 1;
+}
+.rs-metal-mini-btn:hover {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #fafafa 24%,
+    #ececec 66%,
+    #dcdcdc 92%,
+    #e8e8e8 100%
+  );
+}
+.rs-metal-mini-btn:active {
+  background: linear-gradient(180deg, #b2b2b2 0%, #c4c4c4 55%, #cfcfcf 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.24),
+    0 1px 0 rgba(255, 255, 255, 0.58);
+}
+
+.rs-metal-status {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  color: #1f1f1f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58);
+  font-size: 11px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-metal-right {
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.rs-metal-skin-btn {
+  height: 21px;
+  padding: 0 11px;
+  border-radius: 4px !important;
+  border: 1px solid #6e6e6e;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f4f4f4 22%,
+    #e3e3e3 64%,
+    #d3d3d3 92%,
+    #dfdfdf 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.62);
+  color: #181818;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  font-weight: 500;
+}
+.rs-metal-skin-btn:hover {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #fafafa 24%,
+    #ececec 66%,
+    #dcdcdc 92%,
+    #e8e8e8 100%
+  );
+}
+.rs-metal-skin-btn:active {
+  background: linear-gradient(180deg, #b2b2b2 0%, #c4c4c4 55%, #cfcfcf 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.24),
+    0 1px 0 rgba(255, 255, 255, 0.58);
+}
+
+/* 3. AIM Classic Status Bar (compact Win2K recessed status bar) */
+.rs-bar--aim-classic {
+  height: 32px;
+  padding: 3px 6px;
+  gap: 6px;
+  background: #d4d0c8;
+  border-top: 1px solid #ffffff;
+  box-shadow: inset 0 1px 0 #dfdfdf;
+  color: #000000;
+  font-family: "Tahoma", "Microsoft Sans Serif", sans-serif;
+  font-size: 11.5px;
+}
+
+.rs-aim-pane {
+  height: 24px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #eceae4;
+  box-shadow:
+    inset 1px 1px 0 #808080,
+    inset -1px -1px 0 #ffffff;
+}
+
+.rs-aim-btn {
+  height: 24px;
+  padding: 0 10px;
+  gap: 5px;
+  background: #d4d0c8;
+  box-shadow:
+    inset -1px -1px 0 #404040,
+    inset 1px 1px 0 #ffffff,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #dfdfdf;
+  color: #000000;
+  font-weight: 600;
+}
+.rs-aim-btn:active {
+  box-shadow:
+    inset -1px -1px 0 #ffffff,
+    inset 1px 1px 0 #404040,
+    inset -2px -2px 0 #dfdfdf,
+    inset 2px 2px 0 #808080;
+}
+
+.rs-aim-online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px !important;
+  background: #00b800;
+  border: 1px solid #005a00;
+}
+
+/* 4. Windows 95 Classic Taskbar */
+.rs-bar--win95-classic {
+  height: 38px;
+  padding: 4px 5px;
+  gap: 5px;
+  background: #c0c0c0;
+  border-top: 1px solid #dfdfdf;
+  box-shadow: inset 0 1px 0 #ffffff;
+  color: #000000;
+  font-family: "Microsoft Sans Serif", "Tahoma", sans-serif;
+  font-size: 12px;
+}
+
+.rs-w95-start {
+  height: 28px;
+  padding: 0 11px 0 8px;
+  gap: 5px;
+  background: #c0c0c0;
+  box-shadow:
+    inset -1px -1px 0 #0a0a0a,
+    inset 1px 1px 0 #ffffff,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #dfdfdf;
+  font-size: 13px;
+  font-weight: 700;
+  color: #000000;
+}
+.rs-w95-start:active,
+.rs-w95-start[data-open="true"] {
+  box-shadow:
+    inset -1px -1px 0 #ffffff,
+    inset 1px 1px 0 #0a0a0a,
+    inset -2px -2px 0 #dfdfdf,
+    inset 2px 2px 0 #808080;
+}
+
+.rs-w95-sep {
+  flex: none;
+  width: 2px;
+  height: 24px;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  margin: 0 2px;
+}
+
+/* Windows 95 taskbar window buttons (raised #C0C0C0 inactive, pressed checkerboard active) */
+.rs-w95-task {
+  flex: 1 1 160px;
+  min-width: 108px;
+  max-width: 196px;
+  height: 28px;
+  padding: 0 8px;
+  gap: 5px;
+  justify-content: flex-start;
+  background: #c0c0c0;
+  box-shadow:
+    inset -1px -1px 0 #0a0a0a,
+    inset 1px 1px 0 #ffffff,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #dfdfdf;
+  font-weight: 400;
+  color: #000000;
+  text-align: left;
+}
+.rs-w95-group {
+  flex: 0 0 auto;
+  min-width: 96px;
+  max-width: 126px;
+  font-weight: 700;
+}
+.rs-w95-task[data-active="true"] {
+  background: conic-gradient(
+      #c0c0c0 90deg,
+      #ffffff 90deg 180deg,
+      #c0c0c0 180deg 270deg,
+      #ffffff 270deg
+    )
+    0 0 / 2px 2px;
+  box-shadow:
+    inset -1px -1px 0 #ffffff,
+    inset 1px 1px 0 #0a0a0a,
+    inset -2px -2px 0 #dfdfdf,
+    inset 2px 2px 0 #808080;
+  font-weight: 700;
+}
+.rs-w95-task[data-attention="true"] {
+  background: #000080;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.rs-w95-tray {
+  flex: none;
+  height: 28px;
+  padding: 0 8px 0 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow:
+    inset -1px -1px 0 #ffffff,
+    inset 1px 1px 0 #808080;
+  font-variant-numeric: tabular-nums;
+}
+.rs-w95-tray .rs-tray-btn:hover {
+  background: #dfdfdf;
+  border-color: #808080;
+}
+
+/* 5. Mac OS 9 Platinum — Authentic 22px Finder Window Status Strip + Square Grow Box */
+.rs-bar--macos9-platinum {
+  height: 22px;
+  padding: 0 0 0 8px;
+  justify-content: space-between;
+  background: #dddddd;
+  border-top: 1px solid #000000;
+  box-shadow: inset 0 1px 0 #ffffff;
+  color: #000000;
+  font-family: "Geneva", "Charcoal", "Helvetica", sans-serif;
+  font-size: 11px;
+}
+
+.rs-os9-status-left {
+  width: 68px;
+  flex: none;
+}
+
+.rs-os9-status-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-os9-status-right {
+  flex: none;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rs-os9-skin-btn {
+  height: 16px;
+  padding: 0 7px;
+  background: #dddddd;
+  border: 1px solid #000000;
+  border-radius: 2px !important;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #888888;
+  color: #000000;
+  font-size: 10px;
+  font-weight: 600;
+}
+.rs-os9-skin-btn:active {
+  background: #666699;
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 #333355;
+}
+
+.rs-os9-growbox {
+  height: 100%;
+  width: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid #777777;
+  background: #dddddd;
+}
+
+/* 6. Winamp 2.x Metallic Transport & Spectrum Bar */
+@keyframes rs-eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(0.95);
+  }
+}
+
+.rs-bar--winamp-classic {
+  height: 38px;
+  padding: 0 10px;
+  gap: 9px;
+  background: linear-gradient(180deg, #323250 0%, #23233a 55%, #19192c 100%);
+  border-top: 1px solid #56567c;
+  box-shadow: inset 0 1px 0 #48486b;
+  color: #22ff55;
+  font-family: "Monaco", "Andale Mono", monospace;
+}
+
+.rs-wa-lcd {
+  height: 26px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: #000000;
+  box-shadow:
+    inset 1px 1px 0 #080810,
+    inset -1px -1px 0 #48486b;
+  color: #22ff55;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.rs-wa-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+  padding: 0 3px;
+}
+
+.rs-wa-eq-bar {
+  width: 3px;
+  height: 18px;
+  transform-origin: bottom;
+  background: linear-gradient(180deg, #ff2a2a 0%, #ffd600 40%, #00ee44 100%);
+  transform: scaleY(0.32);
+}
+
+.rs-wa-eq[data-busy="true"] .rs-wa-eq-bar {
+  animation: rs-eq-bounce 0.65s ease-in-out infinite;
+}
+
+.rs-wa-transport {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.rs-wa-btn {
+  height: 24px;
+  padding: 0 8px;
+  background: linear-gradient(180deg, #424268 0%, #282844 100%);
+  box-shadow:
+    inset 1px 1px 0 #6a6a98,
+    inset -1px -1px 0 #0d0d18;
+  color: #f5c542;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.rs-wa-btn:hover {
+  color: #ffffff;
+}
+.rs-wa-led-btn {
+  height: 22px;
+  padding: 0 7px;
+  background: linear-gradient(180deg, #2d3e34 0%, #17241e 100%);
+  box-shadow:
+    inset 1px 1px 0 #4d7860,
+    inset -1px -1px 0 #080e0a;
+  color: #22ff55;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.rs-wa-led-btn:hover {
+  color: #ffffff;
+}
+.rs-wa-clock {
+  padding: 2px 6px;
+  background: #000000;
+  box-shadow:
+    inset 1px 1px 0 #080810,
+    inset -1px -1px 0 #48486b;
+  color: #22ff55;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-wa-badge {
+  padding: 2px 5px;
+  background: #000000;
+  border: 1px solid #3a3a5b;
+  color: #22ff55;
+  font-size: 10px;
+}
+
+/* 7. NeXTSTEP 3.3 — Authentic Notched Window Resize Bar (left & right corner dividers) */
+.rs-bar--nextstep {
+  height: 20px;
+  padding: 0;
+  gap: 0;
+  background: #aaaaaa;
+  border-top: 1px solid #000000;
+  box-shadow: inset 0 1px 0 #ffffff;
+  color: #000000;
+  font-family: "Helvetica", "Helvetica Neue", sans-serif;
+  font-size: 11px;
+}
+
+.rs-next-corner {
+  width: 26px;
+  height: 100%;
+  flex: none;
+  background: #aaaaaa;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+.rs-next-corner--left {
+  border-right: 1px solid #000000;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset -1px 0 0 #555555;
+}
+.rs-next-corner--right {
+  border-left: 1px solid #000000;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 1px 0 0 #ffffff;
+}
+
+.rs-next-center {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: inset 1px 1px 0 #ffffff;
+}
+
+.rs-next-status {
+  color: #111111;
+  font-size: 10.5px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-next-skin-btn {
+  height: 15px;
+  padding: 0 7px;
+  background: #aaaaaa;
+  border: 1px solid #000000;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #555555;
+  color: #000000;
+  font-size: 10px;
+  font-weight: 700;
+}
+.rs-next-skin-btn:active {
+  background: #ffffff;
+  box-shadow:
+    inset 1px 1px 0 #555555,
+    inset -1px -1px 0 #ffffff;
+}
+
+/* 8. VT220 Amber Phosphor CRT — Authentic Single-Line Terminal Status Line */
+@keyframes rs-crt-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.rs-bar--amber-crt {
+  height: 24px;
+  padding: 0 10px;
+  gap: 8px;
+  background: #120b00;
+  border-top: 1px solid #8a5d00;
+  color: #ffb000;
+  font-family: "Monaco", "Andale Mono", monospace;
+  font-size: 11px;
+  text-shadow: 0 0 4px rgba(255, 176, 0, 0.3);
+}
+
+.rs-crt-cursor {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 12px;
+  background: #ffb000;
+  animation: rs-crt-blink 1.05s steps(1, end) infinite;
+}
+
+.rs-crt-status {
+  color: #ffb000;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-crt-meta {
+  color: #c28412;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.rs-crt-clock {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rs-crt-btn {
+  padding: 1px 6px;
+  border: 1px solid #8a5d00;
+  color: #ffd566;
+  font-size: 10.5px;
+}
+.rs-crt-btn:hover {
+  background: #ffb000;
+  color: #080500;
+  text-shadow: none;
+}
+
+/* ===== CUSTOM SKIN-MATCHED WINDOW CONTROLS (REPLACES MACOS STOPLIGHTS) ===== */
+
+.rs-wc {
+  position: fixed;
+  top: 11px;
+  left: 12px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  z-index: 99990;
+  -webkit-app-region: no-drag;
+  pointer-events: auto;
+  user-select: none;
+}
+
+.rs-wc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: none;
+  cursor: pointer;
+  line-height: 1;
+  box-sizing: border-box;
+  -webkit-app-region: no-drag;
+}
+
+/* Windows XP Luna: Retina-crisp 21x21 buttons using exact luna.msstyles diagonal color stops (zero sheen) */
+.rs-wc--xp-luna {
+  top: 9.5px;
+  left: 11px;
+  height: 21px;
+  gap: 4px;
+}
+:root .rs-wc-xp {
+  width: 21px;
+  height: 21px;
+  border-radius: 3px !important;
+  border: 1px solid #ffffff !important;
+  color: #ffffff !important;
+}
+:root .rs-wc-xp svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+:root .rs-wc-xp--close {
+  background: linear-gradient(
+    135deg,
+    #f1aa97 0%,
+    #ea8269 22%,
+    #e55c38 52%,
+    #e2420d 82%,
+    #c42d04 100%
+  ) !important;
+  box-shadow:
+    inset 1px 1px 0 #eb8b73,
+    inset -1px -1px 0 #a82402 !important;
+}
+:root .rs-wc-xp--close:hover {
+  background: linear-gradient(
+    135deg,
+    #ffb7ae 0%,
+    #ff897b 28%,
+    #ff785e 65%,
+    #e65239 100%
+  ) !important;
+  box-shadow:
+    inset 1px 1px 0 #ffaea5,
+    inset -1px -1px 0 #cc4230 !important;
+}
+:root .rs-wc-xp--close:active {
+  background: linear-gradient(
+    135deg,
+    #6a2310 0%,
+    #a63317 28%,
+    #c4411e 68%,
+    #ce4c23 100%
+  ) !important;
+  box-shadow:
+    inset 1px 1px 1px #591c0d,
+    inset -1px -1px 0 #b83b1b !important;
+  color: #e29e8a !important;
+}
+:root .rs-wc-xp--blue {
+  background: linear-gradient(
+    135deg,
+    #98b5fa 0%,
+    #6b94f8 22%,
+    #3674f5 52%,
+    #146cf7 82%,
+    #044cd9 100%
+  ) !important;
+  box-shadow:
+    inset 1px 1px 0 #789ef8,
+    inset -1px -1px 0 #093ebd !important;
+}
+:root .rs-wc-xp--blue:hover {
+  background: linear-gradient(
+    135deg,
+    #a5c3ff 0%,
+    #71a0ff 28%,
+    #3ba2ff 65%,
+    #1465e8 100%
+  ) !important;
+  box-shadow:
+    inset 1px 1px 0 #9ebeff,
+    inset -1px -1px 0 #145bcd !important;
+}
+:root .rs-wc-xp--blue:active {
+  background: linear-gradient(
+    135deg,
+    #002d67 0%,
+    #0044a0 28%,
+    #0055ba 68%,
+    #0061c6 100%
+  ) !important;
+  box-shadow:
+    inset 1px 1px 1px #002453,
+    inset -1px -1px 0 #004eb3 !important;
+  color: #78a2d8 !important;
+}
+
+/* Mac OS X 10.2 Jaguar Aqua & 10.3 Panther Brushed Metal traffic lights (exact 14px SVG orbs, 7px gap = 21px pitch) */
+.rs-wc--macos-aqua,
+.rs-wc--macos-brushed-metal {
+  top: 13px;
+  left: 11px;
+  height: 14px;
+  gap: 7px;
+}
+:root .rs-wc-aqua {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  position: relative;
+  overflow: visible;
+}
+:root .rs-wc--macos-aqua .rs-wc-aqua svg {
+  display: block;
+  filter: drop-shadow(0 1.4px 1.2px rgba(0, 0, 0, 0.36));
+}
+:root .rs-wc--macos-brushed-metal .rs-wc-aqua svg {
+  display: block;
+  filter: drop-shadow(0 0.75px 0 rgba(255, 255, 255, 0.52));
+}
+:root .rs-wc-aqua:active svg {
+  filter: brightness(0.86);
+}
+.rs-wc-aqua-glyph {
+  opacity: 0;
+  transition: opacity 90ms ease;
+}
+.rs-wc--macos-aqua:hover .rs-wc-aqua-glyph,
+.rs-wc--macos-brushed-metal:hover .rs-wc-aqua-glyph {
+  opacity: 1;
+}
+
+/* AIM Classic / Win2K beveled square buttons */
+.rs-wc--aim-classic {
+  gap: 2px;
+}
+:root .rs-wc-aim {
+  width: 18px;
+  height: 16px;
+  background: #d4d0c8 !important;
+  box-shadow:
+    inset -1px -1px 0 #404040,
+    inset 1px 1px 0 #ffffff,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #dfdfdf !important;
+}
+:root .rs-wc-aim:active {
+  box-shadow:
+    inset -1px -1px 0 #ffffff,
+    inset 1px 1px 0 #404040,
+    inset -2px -2px 0 #dfdfdf,
+    inset 2px 2px 0 #808080 !important;
+  transform: translate(1px, 1px);
+}
+
+/* Windows 95 pixel-exact 18x16 beveled buttons */
+.rs-wc--win95-classic {
+  gap: 2px;
+}
+:root .rs-wc-w95 {
+  width: 18px;
+  height: 16px;
+  background: #c0c0c0 !important;
+  box-shadow:
+    inset -1px -1px 0 #0a0a0a,
+    inset 1px 1px 0 #ffffff,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #dfdfdf !important;
+}
+:root .rs-wc-w95:active {
+  box-shadow:
+    inset -1px -1px 0 #ffffff,
+    inset 1px 1px 0 #0a0a0a,
+    inset -2px -2px 0 #dfdfdf,
+    inset 2px 2px 0 #808080 !important;
+  transform: translate(1px, 1px);
+}
+
+/* Mac OS 9 Platinum square Close / WindowShade / Zoom boxes */
+.rs-wc--macos9-platinum {
+  gap: 4px;
+}
+:root .rs-wc-os9 {
+  width: 14px;
+  height: 14px;
+  background: #dddddd !important;
+  border: 1px solid #000000 !important;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #888888,
+    0 0 0 1px #dddddd !important;
+}
+:root .rs-wc-os9:active {
+  background: #666699 !important;
+}
+.rs-wc-os9-close {
+  width: 6px;
+  height: 6px;
+  border: 1px solid #777777;
+  background: #cccccc;
+  box-shadow: inset 1px 1px 0 #ffffff;
+}
+
+/* Winamp 2.x compact metallic steel buttons */
+.rs-wc--winamp-classic {
+  gap: 3px;
+}
+:root .rs-wc-wa {
+  width: 15px;
+  height: 14px;
+  background: linear-gradient(180deg, #424266 0%, #26263e 100%) !important;
+  box-shadow:
+    inset 1px 1px 0 #6a6a98,
+    inset -1px -1px 0 #0b0b14 !important;
+  color: #f5c542 !important;
+  font-family: "Monaco", monospace;
+  font-size: 9px;
+  font-weight: 700;
+}
+:root .rs-wc-wa:hover {
+  color: #22ff55 !important;
+}
+
+/* NeXTSTEP 3.3 crisp square titlebar buttons */
+.rs-wc--nextstep {
+  gap: 4px;
+}
+:root .rs-wc-next {
+  width: 16px;
+  height: 16px;
+  background: #aaaaaa !important;
+  border: 1px solid #ffffff !important;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #555555 !important;
+}
+:root .rs-wc-next:hover {
+  background: #cccccc !important;
+}
+:root .rs-wc-next:active {
+  background: #ffffff !important;
+}
+
+/* VT220 Amber CRT phosphor brackets */
+.rs-wc--amber-crt {
+  gap: 4px;
+}
+:root .rs-wc-crt {
+  padding: 1px 3px;
+  background: #0e0900 !important;
+  border: 1px solid #8a5d00 !important;
+  color: #ffb000 !important;
+  font-family: "Monaco", monospace;
+  font-size: 10px;
+  line-height: 13px;
+  text-shadow: 0 0 4px rgba(255, 176, 0, 0.35);
+}
+:root .rs-wc-crt:hover {
+  background: #ffb000 !important;
+  color: #080500 !important;
+  text-shadow: none !important;
+}
+
+/* Keep sticky "+" wrapper & right-edge action wrapper inside side-panel tab strip transparent */
+:root[data-retro-skin]
+  :is(#review-panel, #bottom-panel)
+  .session-review-v2-tabs-bar
+  > div,
+:root[data-retro-skin]
+  :is(#review-panel, #bottom-panel)
+  .session-review-v2-tabs-bar
+  .sticky,
+:root[data-retro-skin]
+  :is(#review-panel, #bottom-panel)
+  [data-slot="tabs-list"]
+  > .sticky {
+  background: transparent !important;
+}
+:root[data-retro-skin]
+  :is(#review-panel, #bottom-panel)
+  .session-review-v2-tabs-bar,
+:root[data-retro-skin]
+  :is(#review-panel, #bottom-panel)
+  .session-review-v2-tabs-bar
+  [data-slot="tabs-list"] {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+/* ===== SEAMLESS FULL-WIDTH CLASSIC WINDOW FRAME (40px TITLEBAR + SIDE PANEL TABS BELOW TITLEBAR) ===== */
+:root[data-retro-skin] {
+  --rs-titlebar-h: 40px;
+}
+
+/* Zero shell insets on top-level shell wrappers (NO [style*=...] substring selectors that invalidate on drag transform!) */
+:root[data-retro-skin] #root,
+:root[data-retro-skin] #root > div,
+:root[data-retro-skin] #root > div > div,
+:root[data-retro-skin] #root > div > div > div,
+:root[data-retro-skin] #root > div > div > div > div {
+  --shell-top-inset: 0px !important;
+  --shell-inline-inset: 0px !important;
+  --shell-bottom-inset: 0px !important;
+}
+
+:root[data-retro-skin] [data-pane-row] {
+  gap: 0px !important;
+}
+
+:root[data-retro-skin] [data-slot="sidebar-header"],
+:root[data-retro-skin] [data-session-title] > div,
+:root[data-retro-skin] [data-slot="automations-header"] {
+  height: var(--rs-titlebar-h) !important;
+  min-height: var(--rs-titlebar-h) !important;
+  max-height: var(--rs-titlebar-h) !important;
+  box-sizing: border-box !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  align-items: center !important;
+}
+
+:root[data-retro-skin] [data-slot="collapsed-sidebar-toggle"] {
+  top: 6px !important;
+}
+
+/* Right side panel: unbroken 40px window titlebar at top (::after), authentic classic tab strip BELOW it */
+:root[data-retro-skin] #review-panel {
+  --tabs-bar-height: 34px !important;
+  position: relative !important;
+  padding-top: var(--rs-titlebar-h) !important;
+  box-sizing: border-box !important;
+  border-left: none !important;
+}
+
+/* Fill 100% of #review-panel width while keeping panel body layout/paint-contained */
+:root[data-retro-skin] #review-panel > [data-slot="session-review-content"] {
+  min-width: 100% !important;
+  contain: none !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+:root[data-retro-skin] #review-panel [data-slot="tabs-content"] {
+  contain: layout style paint !important;
+}
+
+/* Right-align context usage, cost meter, details action & review-panel toggle in the unbroken 40px top titlebar */
+:root[data-retro-skin] [data-session-title] .session-header-actions {
+  position: fixed !important;
+  top: 6px !important;
+  right: 44px !important;
+  height: 28px !important;
+  z-index: 45 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+/* Suppress OpenCode's conditional 28px review-toggle spacer so actions never shift when toggling the right panel */
+:root[data-retro-skin]
+  [data-session-title]
+  .session-header-actions
+  > div.size-7[aria-hidden] {
+  display: none !important;
+}
+
+:root[data-retro-skin]
+  [data-session-title]
+  .session-header-actions
+  > [data-slot="session-review-toggle"] {
+  position: fixed !important;
+  top: 6px !important;
+  right: 12px !important;
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  z-index: 46 !important;
+}
+
+:root[data-retro-skin]
+  #review-panel:not([aria-hidden="true"])
+  [data-slot="session-review-panel-toggle"] {
+  position: fixed !important;
+  top: 6px !important;
+  right: 12px !important;
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  z-index: 46 !important;
+}
+
+:root[data-retro-skin]
+  #review-panel[aria-hidden="true"]
+  [data-slot="session-review-panel-toggle"] {
+  display: none !important;
+}
+
+:root[data-retro-skin]
+  [data-pane-row]:not(
+    :has(
+        > #review-panel:not([aria-hidden="true"]),
+        > div > #review-panel:not([aria-hidden="true"])
+      )
+  )
+  [data-session-title]
+  > div {
+  padding-right: 225px !important;
+}
+
+/* Let scrolled chat content slide cleanly straight under the crisp 1px titlebar border (no awkward 8px floating cutoff) */
+:root[data-retro-skin] .session-header-fade {
+  display: none !important;
+}
+
+:root[data-retro-skin] [data-slot="session-chat-panel"] [data-scrollable] {
+  scroll-padding-top: calc(var(--rs-titlebar-h) + 14px) !important;
+  scrollbar-gutter: stable !important;
+}
+
+/* Sidebar: extend recessed list well down full height, drop alpha mask over retro borders, promote drag layers */
+:root[data-retro-skin]
+  [data-slot="vertical-tabs-sidebar"]
+  [data-slot="vertical-tabs-scroll"] {
+  flex: 1 1 auto !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+:root[data-retro-skin]
+  [data-slot="vertical-tabs-sidebar"]
+  [data-titlebar-tab-list][data-dragging="true"]
+  [data-titlebar-tab-slot] {
+  will-change: transform;
+}
+
+:root[data-retro-skin]
+  [data-slot="vertical-tabs-sidebar"]
+  [data-titlebar-tab]
+  [data-slot="tab-title"] {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Side-panel tab strip: compact 34px classic tab bar BELOW the 40px top titlebar */
+:root[data-retro-skin] #review-panel .session-review-v2-tabs-bar {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  box-sizing: border-box !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  overflow: visible !important;
+  align-items: center !important;
+}
+
+:root[data-retro-skin]
+  #review-panel
+  .session-review-v2-tabs-bar
+  [data-slot="tabs-list"] {
+  height: 100% !important;
+  align-items: center !important;
+}
+
+/* Prevent OpenCode's centered overflow-hidden tabs from clipping the leading "T" of "Tree · N" */
+:root[data-retro-skin]
+  #review-panel
+  [data-component="tabs"]
+  [data-slot="tabs-trigger-wrapper"] {
+  flex: 0 1 auto !important;
+  min-width: 64px !important;
+  max-width: 175px !important;
+}
+:root[data-retro-skin]
+  #review-panel
+  [data-component="tabs"]
+  [data-slot="tabs-trigger-wrapper"]:has(> [data-selected]) {
+  flex: 0 0 auto !important;
+  min-width: fit-content !important;
+  max-width: 220px !important;
+}
+:root[data-retro-skin]
+  #review-panel
+  [data-component="tabs"]
+  [data-slot="tabs-trigger-wrapper"]
+  [data-slot="tabs-trigger"] {
+  justify-content: flex-start !important;
+  padding: 0 22px 0 8px !important;
+  gap: 5px !important;
+  text-align: left !important;
+}
+:root[data-retro-skin]
+  #review-panel
+  [data-component="tabs"]
+  [data-slot="tabs-trigger-wrapper"]
+  [data-slot="tabs-trigger-close-button"] {
+  right: 4px !important;
+}
+
+/* Keep composer activity chips ("22 subagents") cleanly separated above the composer */
+:root[data-retro-skin] [data-component="session-activity-chips"] {
+  margin-bottom: 5px !important;
+}
+:root[data-retro-skin] .sd-agent {
+  background: transparent !important;
+  border: 1px solid var(--v2-border-border-muted) !important;
+  font-size: 10px !important;
+  padding: 0 4px !important;
+}
+
+/* Classic folder-tab skins: attach active tab flush to bottom seam of the tab bar */
+:root[data-retro-skin]:not([data-retro-skin="macos-aqua"]):not(
+    [data-retro-skin="macos-brushed-metal"]
+  )
+  #review-panel
+  .session-review-v2-tabs-bar
+  [data-slot="tabs-list"] {
+  height: calc(100% + 1px) !important;
+  margin-bottom: -1px !important;
+  align-items: flex-end !important;
+  padding-top: 4px !important;
+  padding-bottom: 0 !important;
+  gap: 3px !important;
+}
+
+:root[data-retro-skin]:not([data-retro-skin="macos-aqua"]):not(
+    [data-retro-skin="macos-brushed-metal"]
+  )
+  #review-panel
+  .session-review-v2-tabs-bar
+  [data-slot="tabs-trigger-wrapper"] {
+  height: 26px !important;
+  margin-bottom: 1px !important;
+}
+
+:root[data-retro-skin]:not([data-retro-skin="macos-aqua"]):not(
+    [data-retro-skin="macos-brushed-metal"]
+  )
+  #review-panel
+  .session-review-v2-tabs-bar
+  [data-slot="tabs-trigger-wrapper"]:has(> [data-selected]) {
+  height: 29px !important;
+  margin-bottom: 0 !important;
+  border-bottom: none !important;
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+:root[data-retro-skin]
+  #review-panel
+  .session-review-v2-tabs-bar
+  [data-slot="tabs-list"]
+  > .sticky {
+  align-self: center !important;
+  height: 24px !important;
+  margin-left: 4px !important;
+  margin-bottom: 1px !important;
+}
+
+:root[data-retro-skin]
+  #review-panel
+  .session-review-v2-tabs-bar
+  [data-slot="session-side-panel-actions"] {
+  padding-inline-end: 6px !important;
+}
+
+/* Inspector (Tree / Subagent Dashboard) structural normalization across retro skins */
+:root[data-retro-skin] .sd-branch-badge {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 3px !important;
+  border-radius: 0 !important;
+}
+
+:root[data-retro-skin] .sd-root {
+  padding-top: 6px !important;
+}
+
+:root[data-retro-skin]
+  [data-slot="session-chat-panel"]
+  > div:first-child:not([data-slot="session-header-drag"]),
+:root[data-retro-skin] #review-panel,
+:root[data-retro-skin] #bottom-panel,
+:root[data-retro-skin] [data-slot="home-panel"],
+:root[data-retro-skin] [data-component="new-session"],
+:root[data-retro-skin] [data-slot="automations-panel"],
+:root[data-retro-skin] .settings-screen {
+  border-radius: 0 !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+:root[data-retro-skin] [data-slot="home-panel"],
+:root[data-retro-skin] [data-component="new-session"],
+:root[data-retro-skin] .settings-screen {
+  position: relative !important;
+  padding-top: var(--rs-titlebar-h) !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+
+:root[data-retro-skin] [data-slot="automations-panel"] {
+  margin: 0 !important;
+  width: 100% !important;
+}
+
+:root[data-retro-skin] [data-slot="home-panel"]::before,
+:root[data-retro-skin] [data-component="new-session"]::before,
+:root[data-retro-skin] .settings-screen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--rs-titlebar-h);
+  z-index: 30;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+:root[data-retro-skin] #review-panel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--rs-titlebar-h);
+  z-index: 1;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+:root[data-retro-skin] [data-slot="vertical-tabs-mount"] {
+  border-right: none !important;
+  box-shadow: none !important;
+}
+
+/* Pane vertical dividers start strictly BELOW the 40px unbroken top titlebar */
+:root[data-retro-skin] [data-slot="vertical-tabs-mount"]::after {
+  content: "";
+  position: absolute;
+  top: var(--rs-titlebar-h);
+  bottom: 0;
+  right: 0;
+  width: 1px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+:root[data-retro-skin] #review-panel::before {
+  content: "";
+  position: absolute;
+  top: var(--rs-titlebar-h);
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  pointer-events: none;
+  z-index: 25;
+}
+
+:root[data-retro-skin] .settings-screen .settings-tab-header {
+  padding-top: 24px !important;
+}
+:root[data-retro-skin]
+  .settings-screen
+  > .settings[data-component="tabs-v2"][data-variant="settings"][data-orientation="vertical"]
+  > .settings-sidebar {
+  padding-top: 24px !important;
+}
+
+/* ===== AUTHENTIC WINDOWS START MENUS (XP LUNA 2-COLUMN & WIN95 CLASSIC) ===== */
+.rs-sm {
+  position: fixed;
+  z-index: 99995;
+  user-select: none;
+  box-sizing: border-box;
+  text-align: left;
+}
+.rs-sm :is(div, section, button, span) {
+  box-sizing: border-box;
+}
+.rs-sm-icon {
+  flex: none;
+  display: block;
+}
+.rs-sm-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rs-sm-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px !important;
+}
+.rs-sm-dot--running {
+  background: #2ab83e;
+  box-shadow: 0 0 0 1px rgba(0, 80, 0, 0.35);
+}
+.rs-sm-dot--attention {
+  background: #e87a00;
+  box-shadow: 0 0 0 1px rgba(120, 48, 0, 0.45);
+}
+
+/* 1. Windows XP Luna Authentic 2-Column Start Menu */
+.rs-sm--xp {
+  left: 0;
+  bottom: 40px;
+  width: 404px;
+  max-width: calc(100vw - 12px);
+  border-radius: 7px 7px 0 0 !important;
+  border: 1px solid #0c327d;
+  border-bottom: none;
+  background: #1b63d9;
+  padding: 0 2px 0 2px;
+  box-shadow:
+    inset 0 1px 0 #7eb6ff,
+    inset 1px 0 0 #4893f4,
+    inset -1px 0 0 #1959c8,
+    5px 5px 16px rgba(0, 14, 60, 0.48);
+  overflow: hidden;
+  font-family: "Tahoma", "Verdana", sans-serif;
+  color: #000000;
+}
+
+.rs-sm-xp-header {
+  margin: 0 -2px;
+  height: 62px;
+  padding: 7px 11px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: linear-gradient(
+    180deg,
+    #1e6be2 0%,
+    #4898fc 8%,
+    #2e7fee 18%,
+    #1d68de 54%,
+    #1557c9 92%,
+    #1049b2 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+.rs-sm-xp-avatar {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 5px !important;
+  border: 2px solid #ffffff;
+  background: #69b7ff;
+  box-shadow:
+    1px 2px 4px rgba(0, 14, 65, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rs-sm-xp-avatar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.rs-sm-xp-user {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rs-sm-xp-username {
+  font-family: "Trebuchet MS", "Tahoma", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 1px 1px 2px #092466;
+}
+.rs-sm-xp-sub {
+  font-size: 11px;
+  color: #d8ebff;
+  text-shadow: 0 1px 1px #0b2d7a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-sm-xp-orange-rule {
+  margin: 0 -2px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    #1457cb 0%,
+    #e08e32 14%,
+    #f7b552 50%,
+    #e08e32 86%,
+    #1457cb 100%
+  );
+}
+
+.rs-sm-xp-body {
+  display: flex;
+  align-items: stretch;
+  min-height: 310px;
+  max-height: min(460px, calc(100vh - 155px));
+  background: #ffffff;
+}
+
+.rs-sm-xp-left {
+  flex: 1 1 218px;
+  min-width: 0;
+  background: #ffffff;
+  border-right: 1px solid #95bdee;
+  display: flex;
+  flex-direction: column;
+}
+.rs-sm-xp-left-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 7px 6px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+.rs-sm-xp-allwrap {
+  flex: none;
+  padding: 0 6px 6px;
+}
+.rs-sm-xp-allbtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 2px !important;
+  background: transparent;
+  color: #1c1c1c;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rs-sm-xp-allbtn:hover {
+  background: #2f71cd;
+  color: #ffffff;
+}
+.rs-sm-xp-greenarrow {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px !important;
+  border: 1px solid #1d6e1d;
+  background: linear-gradient(180deg, #77d164 0%, #3fa63f 45%, #268426 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  font-size: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 1px;
+}
+
+.rs-sm-xp-right {
+  flex: 0 0 180px;
+  padding: 7px 6px;
+  background: #d3e5fa;
+  box-shadow: inset 1px 0 0 #ebf4fe;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.rs-sm-xp-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  border: none;
+  border-radius: 2px !important;
+  background: transparent;
+  color: #1c1c1c;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.rs-sm-xp-item--pinned {
+  padding: 5px 6px;
+  gap: 9px;
+}
+.rs-sm-xp-item[data-active="true"] {
+  background: #ebf3fe;
+  font-weight: 700;
+  color: #003c74;
+}
+.rs-sm-xp-item:hover {
+  background: #2f71cd;
+  color: #ffffff;
+}
+.rs-sm-xp-item:hover small {
+  color: #dcebff;
+}
+
+.rs-sm-xp-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rs-sm-xp-text strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+.rs-sm-xp-text small {
+  font-size: 10.5px;
+  color: #707070;
+}
+
+.rs-sm-xp-divider {
+  height: 1px;
+  margin: 4px 4px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #d2d2d2 15%,
+    #d2d2d2 85%,
+    transparent 100%
+  );
+}
+
+.rs-sm-xp-place {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 7px;
+  border: none;
+  border-radius: 2px !important;
+  background: transparent;
+  color: #0a246a;
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.rs-sm-xp-place--bold {
+  font-weight: 700;
+}
+.rs-sm-xp-place:hover {
+  background: #2f71cd;
+  color: #ffffff;
+}
+
+.rs-sm-xp-right-divider {
+  height: 1px;
+  margin: 4px 4px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #9ebee6 15%,
+    #9ebee6 85%,
+    transparent 100%
+  );
+}
+
+.rs-sm-xp-footer {
+  margin: 0 -2px;
+  height: 42px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  background: linear-gradient(
+    180deg,
+    #4b97f5 0%,
+    #317ae6 14%,
+    #2166d6 58%,
+    #1651bc 92%,
+    #1143a4 100%
+  );
+  border-top: 1px solid #6baef9;
+}
+.rs-sm-xp-footbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  border: 1px solid transparent;
+  border-radius: 3px !important;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: 11.5px;
+  text-shadow: 0 1px 1px rgba(0, 18, 70, 0.72);
+  cursor: pointer;
+}
+.rs-sm-xp-footbtn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+.rs-sm-xp-badge {
+  width: 23px;
+  height: 23px;
+  border-radius: 3px !important;
+  border: 1px solid #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.4),
+    1px 1px 2px rgba(0, 15, 60, 0.45);
+}
+.rs-sm-xp-badge--amber {
+  background: linear-gradient(135deg, #ffd76a 0%, #eca01c 52%, #c86f04 100%);
+}
+.rs-sm-xp-badge--red {
+  background: linear-gradient(135deg, #f1aa97 0%, #e55c38 48%, #c42d04 100%);
+}
+
+/* Taskbar Overflow Group Menu (XP Luna & Win95 — authentic compact taskbar popup menu) */
+.rs-grp-menu {
+  position: fixed;
+  z-index: 99995;
+  width: 248px;
+  max-width: calc(100vw - 16px);
+  user-select: none;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.rs-grp-menu :is(div, button, span) {
+  box-sizing: border-box;
+}
+.rs-grp-menu--xp-luna {
+  bottom: 40px;
+  border-radius: 3px 3px 0 0 !important;
+  border: 1px solid #003c74;
+  background: #ffffff;
+  box-shadow: 2px 3px 8px rgba(0, 15, 65, 0.34);
+  font-family: "Tahoma", "Verdana", sans-serif;
+  color: #000000;
+}
+.rs-grp-menu--win95-classic {
+  bottom: 38px;
+  padding: 3px;
+  background: #c0c0c0;
+  box-shadow:
+    inset -1px -1px 0 #0a0a0a,
+    inset 1px 1px 0 #ffffff,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #dfdfdf,
+    2px 2px 0 rgba(0, 0, 0, 0.32);
+  font-family: "Microsoft Sans Serif", "Tahoma", sans-serif;
+  color: #000000;
+}
+.rs-grp-list {
+  max-height: min(300px, calc(100vh - 120px));
+  overflow-y: auto;
+  padding: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rs-grp-row {
+  display: flex;
+  align-items: center;
+  border-radius: 2px !important;
+}
+.rs-grp-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.rs-grp-close {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-right: 3px;
+  border: none;
+  border-radius: 2px !important;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0;
+  cursor: pointer;
+}
+.rs-grp-row:hover .rs-grp-close,
+.rs-grp-close:focus-visible {
+  opacity: 0.78;
+}
+.rs-grp-close:hover {
+  opacity: 1 !important;
+  background: rgba(255, 255, 255, 0.22);
+}
+.rs-grp-menu--xp-luna .rs-grp-row:hover {
+  background: #2f71cd;
+  color: #ffffff;
+}
+.rs-grp-menu--xp-luna .rs-grp-row[data-attention="true"] {
+  background: #fff2dc;
+  font-weight: 700;
+  color: #8c4200;
+}
+.rs-grp-menu--xp-luna .rs-grp-row[data-attention="true"]:hover {
+  background: #e57e12;
+  color: #ffffff;
+}
+.rs-grp-menu--win95-classic .rs-grp-row:hover {
+  background: #000080;
+  color: #ffffff;
+}
+.rs-grp-menu--win95-classic .rs-grp-row:hover .rs-sm-dot--running {
+  background: #6eff7a;
+}
+
+/* 2. Windows 95 Classic Start Menu */
+.rs-sm--w95 {
+  left: 2px;
+  bottom: 38px;
+  width: 254px;
+  max-width: calc(100vw - 12px);
+  display: flex;
+  padding: 3px;
+  background: #c0c0c0;
+  box-shadow:
+    inset -1px -1px 0 #0a0a0a,
+    inset 1px 1px 0 #ffffff,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #dfdfdf,
+    3px 3px 0 rgba(0, 0, 0, 0.34);
+  font-family: "Microsoft Sans Serif", "Tahoma", sans-serif;
+  color: #000000;
+}
+
+.rs-sm-w95-banner {
+  flex: none;
+  width: 24px;
+  padding: 8px 0;
+  background: #808080;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.03em;
+}
+.rs-sm-w95-brand {
+  color: #c0c0c0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.rs-sm-w95-ver {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.rs-sm-w95-items {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px 0;
+  display: flex;
+  flex-direction: column;
+  max-height: min(440px, calc(100vh - 100px));
+  overflow-y: auto;
+}
+
+.rs-sm-w95-heading {
+  padding: 2px 10px 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #404040;
+  text-transform: uppercase;
+}
+
+.rs-sm-w95-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: none;
+  background: transparent;
+  color: #000000;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.rs-sm-w95-item[data-active="true"] {
+  font-weight: 700;
+}
+.rs-sm-w95-item:hover {
+  background: #000080;
+  color: #ffffff;
+}
+.rs-sm-w95-item:hover .rs-sm-dot--running {
+  background: #6eff7a;
+}
+
+.rs-sm-w95-sep {
+  height: 2px;
+  margin: 3px 4px;
+  border-top: 1px solid #808080;
+  border-bottom: 1px solid #ffffff;
+}
