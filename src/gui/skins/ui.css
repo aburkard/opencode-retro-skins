@@ -1446,15 +1446,17 @@
   top: 6px !important;
 }
 
-/* Make the entire 40px top window bar (sidebar, chat header, right panel, Home, New Session, Automations, Settings)
+/* Make the 40px top window bar (sidebar, chat header, Home, New Session, Automations, Settings)
    and the retro bottom chrome bar draggable like native classic windows (e.g. Panther brushed metal),
-   while keeping every button, menu, tab, input, popup, and panel body interactive. */
+   while keeping every button, menu, tab, input, popup, and panel body interactive.
+   Note: `#review-panel` itself is intentionally excluded from `app-region: drag` because its
+   `overflow: hidden` review content wraps the fixed top-right collapse button (`[data-slot="session-review-panel-toggle"]`),
+   and Blink clips `no-drag` punch-outs against ancestor `overflow: hidden` boxes. */
 :root[data-retro-skin]
   #root:not([aria-hidden])
   :is(
     [data-slot="sidebar-header"],
     [data-session-title] > div,
-    #review-panel,
     [data-slot="home-panel"],
     [data-component="new-session"],
     [data-slot="automations-header"],
@@ -1468,11 +1470,12 @@
 :root[data-retro-skin]
   #root:not([aria-hidden])
   :is(
-    #review-panel > [data-slot="session-review-content"],
     [data-slot="home-panel"] > div,
     [data-component="new-session"] > div,
     .settings-screen > div,
     [data-session-title] .session-header-actions,
+    [data-slot="session-review-toggle"],
+    [data-slot="session-review-panel-toggle"],
     [data-slot="collapsed-sidebar-toggle"],
     [data-component="resize-handle"],
     .rs-wc,
@@ -1484,7 +1487,6 @@
   :is(
     [data-slot="sidebar-header"],
     [data-session-title] > div,
-    #review-panel,
     [data-slot="automations-header"],
     .rs-bar
   )
