@@ -1446,17 +1446,22 @@
   top: 6px !important;
 }
 
-/* Make the 40px top window bar (sidebar, chat header, Home, New Session, Automations, Settings)
+/* Make the 40px top window bar (sidebar, chat header left of top-right actions, Home, New Session, Automations, Settings)
    and the retro bottom chrome bar draggable like native classic windows (e.g. Panther brushed metal),
    while keeping every button, menu, tab, input, popup, and panel body interactive.
-   Note: `#review-panel` itself is intentionally excluded from `app-region: drag` because its
-   `overflow: hidden` review content wraps the fixed top-right collapse button (`[data-slot="session-review-panel-toggle"]`),
-   and Blink clips `no-drag` punch-outs against ancestor `overflow: hidden` boxes. */
+   Targeting `[data-session-title] > div > .min-w-0` (rather than `[data-session-title] > div` or `#review-panel`)
+   keeps zero `app-region: drag` surface behind the fixed top-right action & right-sidebar toggle buttons. */
+:root[data-retro-skin] [data-session-title] > div > .min-w-0 {
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
 :root[data-retro-skin]
   #root:not([aria-hidden])
   :is(
     [data-slot="sidebar-header"],
-    [data-session-title] > div,
+    [data-session-title] > div > .min-w-0,
     [data-slot="home-panel"],
     [data-component="new-session"],
     [data-slot="automations-header"],
@@ -1486,7 +1491,7 @@
   #root:not([aria-hidden])
   :is(
     [data-slot="sidebar-header"],
-    [data-session-title] > div,
+    [data-session-title] > div > .min-w-0,
     [data-slot="automations-header"],
     .rs-bar
   )
@@ -1550,6 +1555,8 @@
   display: none !important;
 }
 
+/* Keep the single animated top-right toggle (`session-review-toggle`) always visible and hide the
+   duplicate inside `#review-panel` so clicks can never be dropped mid-swap between two overlapping buttons. */
 :root[data-retro-skin]
   [data-session-title]
   .session-header-actions
@@ -1560,24 +1567,11 @@
   height: 28px !important;
   display: inline-flex !important;
   align-items: center !important;
+  visibility: visible !important;
   z-index: 46 !important;
 }
 
-:root[data-retro-skin]
-  #review-panel:not([aria-hidden="true"])
-  [data-slot="session-review-panel-toggle"] {
-  position: fixed !important;
-  top: 6px !important;
-  right: 12px !important;
-  height: 28px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  z-index: 46 !important;
-}
-
-:root[data-retro-skin]
-  #review-panel[aria-hidden="true"]
-  [data-slot="session-review-panel-toggle"] {
+:root[data-retro-skin] #review-panel [data-slot="session-review-panel-toggle"] {
   display: none !important;
 }
 

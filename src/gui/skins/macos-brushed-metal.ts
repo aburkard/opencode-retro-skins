@@ -216,9 +216,20 @@ ${r} {
   --rs-metal-bg: ${PANTHER_SHEEN}, url("${BRUSHED_METAL_PNG}");
 }
 
-${r} #root,
+/* Paint the continuous brushed-aluminum chassis ONCE on viewport-sized #root (GPU-composited,
+   no scrolling) and let intermediate pane wrappers stay transparent so animating panel widths never
+   forces multi-layer background-attachment: fixed CPU rasterization across 5K displays. */
+${r} #root {
+  background-color: #C7C7C7 !important;
+  background-image: var(--rs-metal-bg) !important;
+  background-size: 100vw 100%, 512px 128px !important;
+  background-repeat: no-repeat, repeat !important;
+  background-attachment: scroll, scroll !important;
+  background-position: 0 0, 0 0 !important;
+}
+${r} #root > div,
 ${r} [data-pane-row] {
-  ${METAL_SHEET_CSS}
+  background: transparent !important;
 }
 /* ONE single full-window top 40px aluminum bevel + 1px top highlight across ALL panes & gutters (zero breaks!) */
 ${r} #root::before {
@@ -275,7 +286,9 @@ ${r} [data-slot=titlebar-tabs-fade-right] {
 /* === UNIFIED 3-PANE MACHINED FRAME: 9px outer bezels, equal 9px splitters, centered dimples, common y=39px top & common bottom === */
 ${r} #vertical-tabs-sidebar,
 ${r} [data-slot=vertical-tabs-panel],
-${r} [data-slot=vertical-tabs-mount],
+${r} [data-slot=vertical-tabs-mount] {
+  background: transparent !important;
+}
 ${r} [data-slot=vertical-tabs-peek-surface] {
   ${METAL_SHEET_CSS}
 }
@@ -452,7 +465,7 @@ ${r} [data-slot=titlebar-update] [data-slot=icon-svg] {
 
 /* Pane 2 (Chat): unbroken 40px top aluminum bar + etched cavity rim ONLY below y=39px, zero extra right gap */
 ${r} [data-slot=session-chat-panel] {
-  ${METAL_SHEET_CSS}
+  background: transparent !important;
   padding-inline: 0 !important;
   margin-inline: 0 !important;
 }
@@ -495,13 +508,16 @@ ${r} [data-pane-row] > [data-component=resize-handle] {
 
 /* Pane 3 (Right Panel): shared y=39px top rim, native 9px left splitter (dimple via ::before at -7px) + 9px right bezel */
 ${r} #review-panel {
-  ${METAL_SHEET_CSS}
+  background: transparent !important;
   padding-top: 39px !important;
   padding-left: 0px !important;
   padding-right: 9px !important;
   padding-bottom: 2px !important;
   margin-left: 0 !important;
   overflow: visible !important;
+}
+${r} #review-panel[aria-hidden="true"] {
+  padding: 0 !important;
 }
 ${r} #review-panel::after {
   height: 39px !important;
