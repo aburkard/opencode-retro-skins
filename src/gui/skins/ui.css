@@ -1446,6 +1446,68 @@
   top: 6px !important;
 }
 
+/* Make the entire 40px top window bar (sidebar, chat header, right panel, Home, New Session, Automations, Settings)
+   and the retro bottom chrome bar draggable like native classic windows (e.g. Panther brushed metal),
+   while keeping every button, menu, tab, input, popup, and panel body interactive. */
+:root[data-retro-skin]
+  #root:not([aria-hidden])
+  :is(
+    [data-slot="sidebar-header"],
+    [data-session-title] > div,
+    #review-panel,
+    [data-slot="home-panel"],
+    [data-component="new-session"],
+    [data-slot="automations-header"],
+    .settings-screen,
+    .rs-bar
+  ) {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+:root[data-retro-skin]
+  #root:not([aria-hidden])
+  :is(
+    #review-panel > [data-slot="session-review-content"],
+    [data-slot="home-panel"] > div,
+    [data-component="new-session"] > div,
+    .settings-screen > div,
+    [data-session-title] .session-header-actions,
+    [data-slot="collapsed-sidebar-toggle"],
+    [data-component="resize-handle"],
+    .rs-wc,
+    .rs-sm,
+    .rs-grp
+  ),
+:root[data-retro-skin]
+  #root:not([aria-hidden])
+  :is(
+    [data-slot="sidebar-header"],
+    [data-session-title] > div,
+    #review-panel,
+    [data-slot="automations-header"],
+    .rs-bar
+  )
+  :is(
+    button,
+    a,
+    input,
+    textarea,
+    select,
+    [role="button"],
+    [role="menuitem"],
+    [role="tab"],
+    [contenteditable],
+    [data-slot="session-location-trigger"],
+    [data-component="button-v2"],
+    [data-component="icon-button-v2"],
+    .rs-bar-btn,
+    .rs-tray-btn
+  ) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
 /* Right side panel: unbroken 40px window titlebar at top (::after), authentic classic tab strip BELOW it */
 :root[data-retro-skin] #review-panel {
   --tabs-bar-height: 34px !important;
