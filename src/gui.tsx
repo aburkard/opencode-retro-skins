@@ -13,8 +13,13 @@ import {
   Style,
   TitlebarItem,
 } from "@opencode/plugin/gui";
-import { RetroHostIpc, type SoundKind } from "./gui/contract.js";
+import {
+  RetroHostIpc,
+  RetroWindowSurfaceIpc,
+  type SoundKind,
+} from "./gui/contract.js";
 import { definition } from "./gui/definition.js";
+import { createSkinSurfaceController } from "./gui/handoff.js";
 import { main } from "./gui/main.js";
 import { RetroSkinsSettings } from "./gui/settings.js";
 import {
@@ -31,6 +36,19 @@ import { createRetroSoundPlayer } from "./gui/sounds.js";
 import { RetroTaskbar } from "./gui/taskbar.js";
 import { RetroWindowControls } from "./gui/window-controls.js";
 
+const NATIVE_HIDDEN_KEY = Symbol.for("opencode.retro-skins.native-hidden");
+
+function getRememberedNativeHidden(): boolean {
+  return Boolean(
+    (globalThis as Record<symbol, boolean | undefined>)[NATIVE_HIDDEN_KEY],
+  );
+}
+
+function setRememberedNativeHidden(hidden: boolean): void {
+  (globalThis as Record<symbol, boolean | undefined>)[NATIVE_HIDDEN_KEY] =
+    hidden;
+}
+
 export default Plugin.define({
   ...definition,
   main,
@@ -38,11 +56,20 @@ export default Plugin.define({
     const prefs = () => ctx.stores.prefs.value;
     const host =
       ctx.app.platform === "desktop" ? ctx.main(RetroHostIpc) : undefined;
+    const windowSurface =
+      ctx.app.platform === "desktop"
+        ? ctx.main(RetroWindowSurfaceIpc)
+        : undefined;
     const isMacDesktop =
       ctx.app.platform === "desktop" && ctx.desktop?.os === "macos";
-    const [nativeHidden, setNativeHidden] = createSignal(false);
+    const initialWantCustom =
+      isMacDesktop && prefs().customWindowControls && prefs().skin !== "none";
+    const [nativeHidden, setNativeHidden] = createSignal(
+      initialWantCustom && getRememberedNativeHidden(),
+    );
 
     const sounds = createRetroSoundPlayer();
+    const surface = createSkinSurfaceController();
 
     // Replace OpenCode's built-in chimes (turn done, permissions, questions, errors)
     // in-place with authentic historical OS sounds for the active skin.
@@ -54,31 +81,46 @@ export default Plugin.define({
     );
 
     // Hide native macOS traffic lights when custom skin-matched window controls are active,
-    // and always restore native traffic lights when turned off or unloaded.
+    // and restore native traffic lights when turned off or when the plugin stays unloaded.
     createEffect(() => {
       const wantCustom =
         isMacDesktop && prefs().customWindowControls && prefs().skin !== "none";
       if (!host || !isMacDesktop) {
         setNativeHidden(false);
+        setRememberedNativeHidden(false);
         return;
       }
       let cancelled = false;
       void host
         .setNativeHidden(wantCustom, { signal: ctx.signal })
         .then((ok) => {
-          if (!cancelled) setNativeHidden(wantCustom && ok);
+          const next = wantCustom && ok;
+          if (!cancelled) {
+            setNativeHidden(next);
+            setRememberedNativeHidden(next);
+          }
         })
         .catch(() => {
-          if (!cancelled) setNativeHidden(false);
+          if (!cancelled) {
+            setNativeHidden(false);
+            setRememberedNativeHidden(false);
+          }
         });
       onCleanup(() => {
         cancelled = true;
       });
     });
-    onCleanup(() => {
-      if (host && isMacDesktop) {
-        void host.setNativeHidden(false).catch(() => {});
-      }
+
+    // Keep Electron's native BrowserWindow background color aligned with the active skin so
+    // dark host themes never bleed through during compositor swaps, browser panes, or resizes.
+    createEffect(() => {
+      if (!windowSurface) return;
+      const skin = getSkin(prefs().skin);
+      void windowSurface
+        .setBackgroundColor(skin ? skin.palette.bgDeep : null, {
+          signal: ctx.signal,
+        })
+        .catch(() => {});
     });
 
     const applySkin = (next: SkinId, notify = true) => {
@@ -128,19 +170,6 @@ export default Plugin.define({
       void host.windowAction(kind).catch(() => {});
     };
 
-    // Tag <html data-retro-skin="..."> reactively and clean up cleanly when off or unloaded.
-    createEffect(() => {
-      const id = prefs().skin;
-      if (id === "none") {
-        delete document.documentElement.dataset.retroSkin;
-      } else {
-        document.documentElement.dataset.retroSkin = id;
-      }
-    });
-    onCleanup(() => {
-      delete document.documentElement.dataset.retroSkin;
-    });
-
     // Gallery, taskbar & custom window controls CSS.
     ctx.add(Style, uiCss);
 
@@ -152,6 +181,31 @@ export default Plugin.define({
       }),
     );
     ctx.add(Style, activeSkinCss);
+
+    // Apply <html data-retro-skin> and <html data-color-scheme> synchronously before first paint
+    // and hold a short handoff stylesheet across plugin reloads so reloads never flash dark.
+    let lastSkin = getSkin(prefs().skin);
+    let lastSkinCss = activeSkinCss();
+    const syncSurface = () => {
+      lastSkin = getSkin(prefs().skin);
+      lastSkinCss = activeSkinCss();
+      surface.apply(lastSkin, lastSkin ? 2 : 1);
+    };
+    syncSurface();
+    createEffect(syncSurface);
+    onCleanup(() => {
+      const combinedCss =
+        lastSkin && lastSkinCss ? `${uiCss}\n${lastSkinCss}` : undefined;
+      surface.beginUnloadHandoff(lastSkin, combinedCss, () => {
+        setRememberedNativeHidden(false);
+        if (host && isMacDesktop) {
+          void host.setNativeHidden(false).catch(() => {});
+        }
+        if (windowSurface) {
+          void windowSurface.setBackgroundColor(null).catch(() => {});
+        }
+      });
+    });
 
     // Authentic bottom taskbar / status bar + fixed top-left custom window controls.
     ctx.add(Slot, {

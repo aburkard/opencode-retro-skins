@@ -8,7 +8,7 @@ const PANTHER_SHEEN =
   "linear-gradient(90deg, rgba(0,0,0,0.14) 0%, rgba(0,0,0,0.05) 14%, rgba(255,255,255,0.03) 34%, rgba(255,255,255,0.11) 50%, rgba(255,255,255,0.03) 66%, rgba(0,0,0,0.05) 86%, rgba(0,0,0,0.14) 100%)";
 const METAL_SHEET_CSS = `
   background-color: #C7C7C7 !important;
-  background-image: ${PANTHER_SHEEN}, url("${BRUSHED_METAL_PNG}") !important;
+  background-image: var(--rs-metal-bg) !important;
   background-size: 100vw 100%, 512px 128px !important;
   background-repeat: no-repeat, repeat !important;
   background-attachment: fixed, fixed !important;
