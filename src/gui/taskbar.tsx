@@ -13,34 +13,26 @@ import type { definition } from "./definition.js";
 import type { ActiveSkinId } from "./skins/index.js";
 import {
   describeShellTab,
+  describeShellTabTitle,
   isTabAttention,
   isTabRunning,
   partitionTabKeys,
   RetroStartMenu,
   sameKeyPartition,
+  sameSessionItem,
   TaskbarGroupMenu,
-  type TaskbarSessionItem,
 } from "./start-menu.js";
 
 function formatClock(date: Date): string {
   return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
-function sameSessionItem(
-  a: TaskbarSessionItem | undefined,
-  b: TaskbarSessionItem | undefined,
-): boolean {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  return (
-    a.key === b.key &&
-    a.title === b.title &&
-    a.subtitle === b.subtitle &&
-    a.active === b.active &&
-    a.running === b.running &&
-    a.attention === b.attention &&
-    a.isDraft === b.isDraft
-  );
+function sameStringArray(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
 }
 
 function TaskGroupSvg() {
@@ -324,32 +316,52 @@ export function RetroTaskbar(props: RetroTaskbarProps) {
   const [groupOpen, setGroupOpen] = createSignal(false);
   const [groupAnchorRight, setGroupAnchorRight] = createSignal(96);
   const [maxTaskSlots, setMaxTaskSlots] = createSignal(5);
-  let tasklistEl: HTMLDivElement | undefined;
   let resizeObserver: ResizeObserver | undefined;
-
-  const timer = setInterval(() => setClock(formatClock(new Date())), 30_000);
-  onCleanup(() => {
-    clearInterval(timer);
-    resizeObserver?.disconnect();
-  });
 
   const isWindowsTaskbar = () =>
     props.skinId === "xp-luna" || props.skinId === "win95-classic";
 
-  const bindTasklistRef = (el: HTMLDivElement) => {
-    tasklistEl = el;
+  const hasClock = () =>
+    props.skinId === "xp-luna" ||
+    props.skinId === "win95-classic" ||
+    props.skinId === "aim-classic" ||
+    props.skinId === "winamp-classic" ||
+    props.skinId === "amber-crt";
+
+  // Only run the 30s clock interval on skins that actually display a clock.
+  createEffect(() => {
+    if (!hasClock()) return;
+    setClock(formatClock(new Date()));
+    const timer = setInterval(() => setClock(formatClock(new Date())), 30_000);
+    onCleanup(() => clearInterval(timer));
+  });
+
+  // Disconnect tasklist ResizeObserver immediately when switching away from Windows skins.
+  createEffect(() => {
+    if (!isWindowsTaskbar()) {
+      resizeObserver?.disconnect();
+      resizeObserver = undefined;
+    }
+  });
+
+  onCleanup(() => {
     resizeObserver?.disconnect();
-    const measure = () => {
-      if (!tasklistEl) return;
-      const slots = Math.max(
-        2,
-        Math.floor(((tasklistEl.clientWidth || 840) + 4) / 160),
-      );
+    resizeObserver = undefined;
+  });
+
+  const bindTasklistRef = (el: HTMLDivElement) => {
+    resizeObserver?.disconnect();
+    resizeObserver = undefined;
+    const applyWidth = (width: number) => {
+      const slots = Math.max(2, Math.floor(((width || 840) + 4) / 160));
       if (slots !== maxTaskSlots()) setMaxTaskSlots(slots);
     };
-    measure();
+    applyWidth(el.clientWidth);
     if (typeof ResizeObserver !== "undefined") {
-      resizeObserver = new ResizeObserver(measure);
+      resizeObserver = new ResizeObserver((entries) => {
+        const w = entries[0]?.contentRect.width ?? el.clientWidth;
+        applyWidth(w);
+      });
       resizeObserver.observe(el);
     }
   };
@@ -385,18 +397,18 @@ export function RetroTaskbar(props: RetroTaskbarProps) {
     partitioned().overflow.some((key) => isTabRunning(getTab(key))),
   );
 
-  const startMenuSessions = createMemo(() =>
-    startOpen() ? ctx.tabs.list().map(describeShellTab) : [],
+  // Slice to the 6 displayed Start menu entries by stable key before reading any metadata.
+  const startMenuSessionKeys = createMemo(
+    () =>
+      startOpen()
+        ? ctx.tabs
+            .list()
+            .slice(0, 6)
+            .map((t) => t.key)
+        : [],
+    [],
+    { equals: sameStringArray },
   );
-  const overflowMenuSessions = createMemo(() => {
-    if (!groupOpen()) return [];
-    const list: TaskbarSessionItem[] = [];
-    for (const key of partitioned().overflow) {
-      const tab = getTab(key);
-      if (tab) list.push(describeShellTab(tab));
-    }
-    return list;
-  });
 
   createEffect(() => {
     if (partitioned().overflow.length === 0) setGroupOpen(false);
@@ -424,26 +436,32 @@ export function RetroTaskbar(props: RetroTaskbarProps) {
     setGroupOpen((v) => !v);
   };
 
-  const workspaceName = () => {
+  const workspaceName = createMemo(() => {
     const cur = ctx.sessions.current();
     if (!cur) return "OpenCode";
     const dir = cur.directory.split("/").filter(Boolean).pop();
     return cur.listedProject?.name || dir || "Workspace";
-  };
+  });
 
-  const isBusy = () => {
+  const isBusy = createMemo(() => {
     const cur = ctx.sessions.current();
-    return (cur?.background.length ?? 0) > 0;
-  };
+    if (!cur) return false;
+    if ((cur.background.length ?? 0) > 0) return true;
+    try {
+      return cur.server.data.session.status(cur.id) === "running";
+    } catch {
+      return false;
+    }
+  });
 
   const activeTabTitle = createMemo(() => {
     if (props.skinId !== "winamp-classic") return "";
     const list = ctx.tabs.list();
     const active = list.find((t) => t.active) ?? list[0];
-    return active ? describeShellTab(active).title : workspaceName();
+    return active ? describeShellTabTitle(active) : workspaceName();
   });
 
-  const tabCount = () => ctx.tabs.list().length;
+  const tabCount = createMemo(() => ctx.tabs.list().length);
 
   const stepSession = (dir: 1 | -1) => {
     const list = ctx.tabs.list();
@@ -484,7 +502,8 @@ export function RetroTaskbar(props: RetroTaskbarProps) {
             <RetroStartMenu
               variant="xp-luna"
               open={true}
-              sessions={startMenuSessions()}
+              sessionKeys={startMenuSessionKeys()}
+              getTab={getTab}
               workspaceName={workspaceName()}
               ctx={ctx}
               onClose={() => setStartOpen(false)}
@@ -497,7 +516,8 @@ export function RetroTaskbar(props: RetroTaskbarProps) {
             <TaskbarGroupMenu
               variant="xp-luna"
               open={true}
-              items={overflowMenuSessions()}
+              tabKeys={partitioned().overflow}
+              getTab={getTab}
               anchorRight={groupAnchorRight()}
               onFocus={focusTab}
               onCloseTab={closeTab}
@@ -743,7 +763,8 @@ export function RetroTaskbar(props: RetroTaskbarProps) {
             <RetroStartMenu
               variant="win95-classic"
               open={true}
-              sessions={startMenuSessions()}
+              sessionKeys={startMenuSessionKeys()}
+              getTab={getTab}
               workspaceName={workspaceName()}
               ctx={ctx}
               onClose={() => setStartOpen(false)}
@@ -756,7 +777,8 @@ export function RetroTaskbar(props: RetroTaskbarProps) {
             <TaskbarGroupMenu
               variant="win95-classic"
               open={true}
-              items={overflowMenuSessions()}
+              tabKeys={partitioned().overflow}
+              getTab={getTab}
               anchorRight={groupAnchorRight()}
               onFocus={focusTab}
               onCloseTab={closeTab}

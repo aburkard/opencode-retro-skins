@@ -69,7 +69,9 @@ export default Plugin.define({
     );
 
     const sounds = createRetroSoundPlayer();
-    const surface = createSkinSurfaceController();
+    const surface = createSkinSurfaceController({
+      getHostMode: () => ctx.appearance.mode(),
+    });
 
     // Replace OpenCode's built-in chimes (turn done, permissions, questions, errors)
     // in-place with authentic historical OS sounds for the active skin.
@@ -189,21 +191,19 @@ export default Plugin.define({
     const syncSurface = () => {
       lastSkin = getSkin(prefs().skin);
       lastSkinCss = activeSkinCss();
-      surface.apply(lastSkin, lastSkin ? 2 : 1);
+      const combinedCss =
+        lastSkin && lastSkinCss ? `${uiCss}\n${lastSkinCss}` : undefined;
+      surface.apply(lastSkin, combinedCss);
     };
     syncSurface();
     createEffect(syncSurface);
     onCleanup(() => {
       const combinedCss =
         lastSkin && lastSkinCss ? `${uiCss}\n${lastSkinCss}` : undefined;
+      // Native macOS traffic lights and BrowserWindow background restoration are owned by main.ts's
+      // per-window expiry timers (ctx.main() IPC rejects once ctx.signal aborts on dispose).
       surface.beginUnloadHandoff(lastSkin, combinedCss, () => {
         setRememberedNativeHidden(false);
-        if (host && isMacDesktop) {
-          void host.setNativeHidden(false).catch(() => {});
-        }
-        if (windowSurface) {
-          void windowSurface.setBackgroundColor(null).catch(() => {});
-        }
       });
     });
 
@@ -324,7 +324,9 @@ export default Plugin.define({
       },
       render: () => (
         <RetroSkinsSettings
-          onTestSound={(kind: SoundKind) => sounds.play(prefs().skin, kind)}
+          onTestSound={(kind: SoundKind) =>
+            void sounds.play(prefs().skin, kind).catch(() => undefined)
+          }
         />
       ),
     });

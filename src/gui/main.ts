@@ -9,6 +9,10 @@ interface ElectronWindowLike {
   setWindowButtonVisibility?(visible: boolean): void;
   getBackgroundColor?(): string;
   setBackgroundColor?(color: string): void;
+  once?(event: string, listener: () => void): void;
+  webContents?: {
+    once?(event: string, listener: () => void): void;
+  };
   close(): void;
   minimize(): void;
   maximize(): void;
@@ -18,11 +22,17 @@ interface ElectronWindowLike {
   setFullScreen(flag: boolean): void;
 }
 
+interface WindowChromeState {
+  origBg: string | undefined;
+  hidden: boolean;
+  bgApplied: boolean;
+  restoreTimer: ReturnType<typeof setTimeout> | undefined;
+  watched: boolean;
+}
+
 interface MainHandoffState {
-  timer: ReturnType<typeof setTimeout> | undefined;
-  lastHidden: boolean;
-  lastBg: string | null;
-  origBg: WeakMap<object, string>;
+  byWin: WeakMap<object, WindowChromeState>;
+  tracked: Set<ElectronWindowLike>;
 }
 
 function getMainState(): MainHandoffState {
@@ -30,14 +40,51 @@ function getMainState(): MainHandoffState {
   let state = g[MAIN_HANDOFF_KEY];
   if (!state) {
     state = {
-      timer: undefined,
-      lastHidden: false,
-      lastBg: null,
-      origBg: new WeakMap(),
+      byWin: new WeakMap(),
+      tracked: new Set(),
     };
     g[MAIN_HANDOFF_KEY] = state;
   }
   return state;
+}
+
+function getWindowState(
+  state: MainHandoffState,
+  win: ElectronWindowLike,
+): WindowChromeState {
+  let ws = state.byWin.get(win);
+  if (!ws) {
+    ws = {
+      origBg: undefined,
+      hidden: false,
+      bgApplied: false,
+      restoreTimer: undefined,
+      watched: false,
+    };
+    state.byWin.set(win, ws);
+  }
+  if (!ws.watched) {
+    ws.watched = true;
+    const cleanupWin = () => {
+      cancelWindowRestore(ws!);
+      state.tracked.delete(win);
+      ws!.hidden = false;
+      ws!.bgApplied = false;
+      ws!.origBg = undefined;
+    };
+    win.once?.("closed", cleanupWin);
+    win.webContents?.once?.("render-process-gone", () => {
+      restoreWindowNow(state, win);
+    });
+  }
+  return ws;
+}
+
+function cancelWindowRestore(ws: WindowChromeState): void {
+  if (ws.restoreTimer !== undefined) {
+    clearTimeout(ws.restoreTimer);
+    ws.restoreTimer = undefined;
+  }
 }
 
 function setButtons(
@@ -57,51 +104,86 @@ function setButtons(
 function applyWindowBg(
   win: ElectronWindowLike | undefined,
   color: string | null,
-  origBg: WeakMap<object, string>,
+  ws: WindowChromeState,
 ): boolean {
   if (!win || win.isDestroyed()) return false;
   if (typeof win.setBackgroundColor !== "function") return false;
   try {
     if (color !== null) {
-      if (!origBg.has(win) && typeof win.getBackgroundColor === "function") {
+      if (ws.origBg === undefined && typeof win.getBackgroundColor === "function") {
         const current = win.getBackgroundColor();
-        if (current) origBg.set(win, current);
+        if (current) ws.origBg = current;
       }
       win.setBackgroundColor(color);
+      ws.bgApplied = true;
       return true;
     }
-    const saved = origBg.get(win);
-    if (saved) {
-      win.setBackgroundColor(saved);
-      origBg.delete(win);
+    if (ws.origBg !== undefined) {
+      win.setBackgroundColor(ws.origBg);
+      ws.origBg = undefined;
     }
+    ws.bgApplied = false;
     return true;
   } catch {
     return false;
   }
 }
 
+function restoreWindowNow(
+  state: MainHandoffState,
+  win: ElectronWindowLike,
+): void {
+  const ws = state.byWin.get(win);
+  if (!ws) {
+    state.tracked.delete(win);
+    return;
+  }
+  cancelWindowRestore(ws);
+  if (!win.isDestroyed()) {
+    if (ws.hidden) setButtons(win, true);
+    if (ws.bgApplied) applyWindowBg(win, null, ws);
+  }
+  ws.hidden = false;
+  ws.bgApplied = false;
+  ws.origBg = undefined;
+  state.tracked.delete(win);
+}
+
+function scheduleWindowRestore(
+  state: MainHandoffState,
+  win: ElectronWindowLike,
+): void {
+  const ws = state.byWin.get(win);
+  if (!ws || (!ws.hidden && !ws.bgApplied)) {
+    state.tracked.delete(win);
+    return;
+  }
+  cancelWindowRestore(ws);
+  const timer = setTimeout(() => {
+    ws.restoreTimer = undefined;
+    restoreWindowNow(state, win);
+  }, MAIN_RELOAD_GRACE_MS);
+  timer.unref?.();
+  ws.restoreTimer = timer;
+}
+
 export const main: Plugin.MainSetup = (ctx) => {
   const state = getMainState();
 
-  if (state.timer !== undefined) {
-    clearTimeout(state.timer);
-    state.timer = undefined;
-  }
-
-  const unsubOpen = ctx.windows.on("open", (win) => {
-    const w = win as unknown as ElectronWindowLike;
-    if (state.lastHidden) setButtons(w, false);
-    if (state.lastBg !== null) applyWindowBg(w, state.lastBg, state.origBg);
-  });
-
   ctx.provide(RetroHostIpc, {
     setNativeHidden: (hidden, caller) => {
-      state.lastHidden = hidden;
       const win = ctx.windows.get(caller.window) as unknown as
         | ElectronWindowLike
         | undefined;
-      return setButtons(win, !hidden);
+      if (!win || win.isDestroyed()) return false;
+      const ws = getWindowState(state, win);
+      // Only a live renderer explicitly claiming this window cancels its pending restore timer.
+      cancelWindowRestore(ws);
+      const ok = setButtons(win, !hidden);
+      ws.hidden = hidden && ok;
+      if (ws.hidden || ws.bgApplied) state.tracked.add(win);
+      else state.tracked.delete(win);
+      return ok;
     },
     windowAction: (kind, caller) => {
       const win = ctx.windows.get(caller.window) as unknown as
@@ -126,34 +208,24 @@ export const main: Plugin.MainSetup = (ctx) => {
 
   ctx.provide(RetroWindowSurfaceIpc, {
     setBackgroundColor: (color, caller) => {
-      state.lastBg = color;
       const win = ctx.windows.get(caller.window) as unknown as
         | ElectronWindowLike
         | undefined;
-      return applyWindowBg(win, color, state.origBg);
+      if (!win || win.isDestroyed()) return false;
+      const ws = getWindowState(state, win);
+      cancelWindowRestore(ws);
+      const ok = applyWindowBg(win, color, ws);
+      if (ws.hidden || ws.bgApplied) state.tracked.add(win);
+      else state.tracked.delete(win);
+      return ok;
     },
   });
 
   ctx.onCleanup(() => {
-    unsubOpen();
-    if (state.timer !== undefined) {
-      clearTimeout(state.timer);
-      state.timer = undefined;
+    // Arm an expiring per-window restore timer. A replacement main does NOT cancel these timers;
+    // only a replacement renderer proving it mounted on that window cancels its window's timer.
+    for (const win of Array.from(state.tracked)) {
+      scheduleWindowRestore(state, win);
     }
-    const windows = ctx.windows.list();
-    // Defer native chrome/background restoration briefly so hot-reloads never flash
-    // the dark Electron backing store or native macOS traffic lights.
-    const timer = setTimeout(() => {
-      state.timer = undefined;
-      state.lastHidden = false;
-      state.lastBg = null;
-      for (const win of windows) {
-        const w = win as unknown as ElectronWindowLike;
-        setButtons(w, true);
-        applyWindowBg(w, null, state.origBg);
-      }
-    }, MAIN_RELOAD_GRACE_MS);
-    timer.unref?.();
-    state.timer = timer;
   });
 };

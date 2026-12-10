@@ -4,7 +4,7 @@ import { macosAquaSkin } from "./macos-aqua.js";
 import { macosBrushedMetalSkin } from "./macos-brushed-metal.js";
 import { macos9PlatinumSkin } from "./macos9-platinum.js";
 import { nextstepSkin } from "./nextstep.js";
-import { buildTokenCss } from "./tokens.js";
+import { buildTokenCss, expandRightmostIs } from "./tokens.js";
 import type {
   ActiveSkinId,
   SkinCssOptions,
@@ -80,7 +80,9 @@ export function buildSkinCss(
   const skin = getSkin(id);
   if (!skin) return undefined;
   const root = `:root:root[data-retro-skin="${skin.id}"]`;
-  return `${buildTokenCss(root, skin.palette, options)}\n\n${skin.buildChromeCss(root, options)}`;
+  return expandRightmostIs(
+    `${buildTokenCss(root, skin.palette, options)}\n\n${skin.buildChromeCss(root, options)}`,
+  );
 }
 
 export type {

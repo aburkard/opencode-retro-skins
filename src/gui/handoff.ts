@@ -3,13 +3,12 @@ import type { ActiveSkinId, SkinDefinition } from "./skins/index.js";
 const HANDOFF_STYLE_ID = "opencode-retro-skins-handoff";
 const HANDOFF_GLOBAL_KEY = Symbol.for("opencode.retro-skins.surface-handoff");
 const RELOAD_GRACE_MS = 1500;
+const UI_CSS_MARKER = ".rs-bar";
 
 interface SharedHandoffState {
   timer: number | undefined;
   handoffObserver: MutationObserver | undefined;
-  hostColorScheme: string | undefined;
-  hostColorSchemeKnown: boolean;
-  hostHadColorScheme: boolean;
+  fallbackHostMode: "light" | "dark";
   skinId: ActiveSkinId | undefined;
   scheme: "light" | "dark" | undefined;
 }
@@ -18,12 +17,15 @@ function getSharedState(): SharedHandoffState {
   const g = globalThis as Record<symbol, SharedHandoffState | undefined>;
   let state = g[HANDOFF_GLOBAL_KEY];
   if (!state) {
+    const initialMode =
+      typeof document !== "undefined" &&
+      document.documentElement.dataset.colorScheme === "light"
+        ? "light"
+        : "dark";
     state = {
       timer: undefined,
       handoffObserver: undefined,
-      hostColorScheme: undefined,
-      hostColorSchemeKnown: false,
-      hostHadColorScheme: false,
+      fallbackHostMode: initialMode,
       skinId: undefined,
       scheme: undefined,
     };
@@ -65,29 +67,47 @@ function ensureHandoffStyle(css: string): void {
   }
 }
 
-function restoreHostDocumentState(state: SharedHandoffState): void {
+/** True only when OpenCode's plugin host has mounted both our UI stylesheet and the active skin's stylesheet. */
+function areHostStylesMounted(skinId: ActiveSkinId): boolean {
+  if (typeof document === "undefined" || !document.head) return false;
+  const styles = document.head.querySelectorAll(
+    'style[data-plugin="retro-skins"]',
+  );
+  const skinMarker = `[data-retro-skin="${skinId}"]`;
+  let hasUi = false;
+  let hasSkin = false;
+  for (const el of styles) {
+    const text = el.textContent;
+    if (!text) continue;
+    if (!hasUi && text.includes(UI_CSS_MARKER)) hasUi = true;
+    if (!hasSkin && text.includes(skinMarker)) hasSkin = true;
+    if (hasUi && hasSkin) return true;
+  }
+  return false;
+}
+
+function restoreHostDocumentState(
+  state: SharedHandoffState,
+  hostMode: "light" | "dark",
+): void {
   if (typeof document === "undefined") return;
   const html = document.documentElement;
   delete html.dataset.retroSkin;
-  if (state.hostColorSchemeKnown) {
-    if (state.hostHadColorScheme && state.hostColorScheme !== undefined) {
-      if (html.dataset.colorScheme !== state.hostColorScheme) {
-        html.dataset.colorScheme = state.hostColorScheme;
-      }
-    } else {
-      delete html.dataset.colorScheme;
-    }
+  if (html.dataset.colorScheme !== hostMode) {
+    html.dataset.colorScheme = hostMode;
   }
-  state.hostColorScheme = undefined;
-  state.hostColorSchemeKnown = false;
-  state.hostHadColorScheme = false;
   state.skinId = undefined;
   state.scheme = undefined;
 }
 
+export interface SkinSurfaceControllerOptions {
+  /** Authoritative live host color scheme from OpenCode's appearance API. */
+  readonly getHostMode: () => "light" | "dark";
+}
+
 export interface SkinSurfaceController {
-  /** Synchronously applies or removes the active skin attributes and retires any reload handoff shield once host styles mount. */
-  apply(skin: SkinDefinition | undefined, expectedStyleCount: number): void;
+  /** Synchronously applies or removes the active skin attributes and retires any reload handoff shield once replacement styles mount. */
+  apply(skin: SkinDefinition | undefined, combinedCss: string | undefined): void;
   /** Preserves the rendered skin seamlessly across plugin reloads, cleaning up after a short grace period if the plugin stays unloaded. */
   beginUnloadHandoff(
     skin: SkinDefinition | undefined,
@@ -101,51 +121,61 @@ export interface SkinSurfaceController {
  * stylesheet so OpenCode Desktop plugin reloads (e.g. after server location eviction on chat switch)
  * never expose a dark unskinned frame, while disabling a skin or unloading the plugin still cleans up cleanly.
  */
-export function createSkinSurfaceController(): SkinSurfaceController {
+export function createSkinSurfaceController(
+  options: SkinSurfaceControllerOptions,
+): SkinSurfaceController {
   const state = getSharedState();
-  let activeObserver: MutationObserver | undefined;
+  let activeSchemeObserver: MutationObserver | undefined;
+  let retireObserver: MutationObserver | undefined;
   let retireRaf: number | undefined;
-  let retireFallback: number | undefined;
-  let applyingScheme = false;
+
+  const readHostMode = (): "light" | "dark" => {
+    try {
+      const m = options.getHostMode();
+      if (m === "light" || m === "dark") {
+        state.fallbackHostMode = m;
+        return m;
+      }
+    } catch {
+      // Fall back to last known host mode if plugin context is already disposed.
+    }
+    return state.fallbackHostMode;
+  };
 
   const cancelRetire = () => {
     if (retireRaf !== undefined && typeof cancelAnimationFrame === "function") {
       cancelAnimationFrame(retireRaf);
     }
     retireRaf = undefined;
-    if (retireFallback !== undefined) {
-      clearTimeout(retireFallback);
-      retireFallback = undefined;
+    if (retireObserver) {
+      retireObserver.disconnect();
+      retireObserver = undefined;
     }
   };
 
   const setColorScheme = (scheme: "light" | "dark") => {
     if (typeof document === "undefined") return;
     const html = document.documentElement;
-    if (html.dataset.colorScheme === scheme) return;
-    applyingScheme = true;
-    try {
+    if (html.dataset.colorScheme !== scheme) {
       html.dataset.colorScheme = scheme;
-    } finally {
-      applyingScheme = false;
     }
   };
 
-  const installSchemeGuard = (targetScheme: "light" | "dark"): MutationObserver | undefined => {
-    if (typeof document === "undefined" || typeof MutationObserver === "undefined") {
+  const installSchemeGuard = (
+    targetScheme: "light" | "dark",
+  ): MutationObserver | undefined => {
+    if (
+      typeof document === "undefined" ||
+      typeof MutationObserver === "undefined"
+    ) {
       return undefined;
     }
     const html = document.documentElement;
     const obs = new MutationObserver(() => {
-      if (applyingScheme) return;
-      const current = html.dataset.colorScheme;
-      if (current && current !== targetScheme) {
-        // Record the host app's updated preference (e.g. if OpenCode re-applied its base theme)
-        // so turning off retro skins later restores the user's current host scheme.
-        state.hostColorScheme = current;
-        state.hostHadColorScheme = true;
-        state.hostColorSchemeKnown = true;
-        setColorScheme(targetScheme);
+      // Only write when host actually clobbered data-color-scheme to a different value;
+      // the equality guard prevents any feedback loop across async observer deliveries.
+      if (html.dataset.colorScheme !== targetScheme) {
+        html.dataset.colorScheme = targetScheme;
       }
     });
     obs.observe(html, {
@@ -155,61 +185,72 @@ export function createSkinSurfaceController(): SkinSurfaceController {
     return obs;
   };
 
-  const scheduleHandoffRetire = (expectedStyleCount: number) => {
+  const watchAndRetireHandoff = (skinId: ActiveSkinId) => {
     cancelRetire();
-    if (typeof document === "undefined") return;
+    if (typeof document === "undefined" || !document.head) return;
     if (!document.getElementById(HANDOFF_STYLE_ID)) return;
 
-    const tryRetire = (attemptsLeft: number) => {
-      retireRaf = undefined;
-      const mountedCount = Array.from(
-        document.head.querySelectorAll('style[data-plugin="retro-skins"]'),
-      ).filter((el) => (el.textContent?.length ?? 0) > 0).length;
-      if (mountedCount >= expectedStyleCount || attemptsLeft <= 0) {
+    const check = (): boolean => {
+      if (areHostStylesMounted(skinId)) {
         cancelRetire();
         removeHandoffStyle();
-        return;
+        return true;
       }
-      if (typeof requestAnimationFrame === "function") {
-        retireRaf = requestAnimationFrame(() => tryRetire(attemptsLeft - 1));
-      } else {
-        removeHandoffStyle();
-      }
+      return false;
     };
 
-    if (typeof requestAnimationFrame === "function") {
-      retireRaf = requestAnimationFrame(() => tryRetire(12));
+    if (check()) return;
+
+    if (typeof MutationObserver !== "undefined") {
+      retireObserver = new MutationObserver(() => {
+        check();
+      });
+      retireObserver.observe(document.head, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
     }
-    retireFallback = window.setTimeout(() => {
-      cancelRetire();
-      removeHandoffStyle();
-    }, 350);
+    if (typeof requestAnimationFrame === "function") {
+      retireRaf = requestAnimationFrame(() => {
+        retireRaf = undefined;
+        check();
+      });
+    }
   };
 
   return {
-    apply(skin, expectedStyleCount) {
+    apply(skin, combinedCss) {
       if (typeof document === "undefined") return;
       clearHandoffTimer(state);
       disconnectHandoffObserver(state);
-      activeObserver?.disconnect();
-      activeObserver = undefined;
+      activeSchemeObserver?.disconnect();
+      activeSchemeObserver = undefined;
 
       const html = document.documentElement;
 
       if (!skin) {
         cancelRetire();
         removeHandoffStyle();
-        restoreHostDocumentState(state);
+        restoreHostDocumentState(state, readHostMode());
         return;
       }
 
-      if (!state.hostColorSchemeKnown) {
-        state.hostHadColorScheme = html.hasAttribute("data-color-scheme");
-        state.hostColorScheme = html.dataset.colorScheme;
-        state.hostColorSchemeKnown = true;
+      // Snapshot the live host mode whenever a skin applies so a post-unload restore is accurate.
+      readHostMode();
+
+      const hasHandoff = Boolean(document.getElementById(HANDOFF_STYLE_ID));
+      // If a handoff shield is still active and the reloaded skin changed before host styles mounted,
+      // update the shield CSS BEFORE updating data-retro-skin so there is zero unstyled frame.
+      if (
+        hasHandoff &&
+        state.skinId !== skin.id &&
+        combinedCss &&
+        !areHostStylesMounted(skin.id)
+      ) {
+        ensureHandoffStyle(combinedCss);
       }
 
-      const prevSkinId = state.skinId;
       state.skinId = skin.id;
       state.scheme = skin.palette.scheme;
 
@@ -217,27 +258,24 @@ export function createSkinSurfaceController(): SkinSurfaceController {
         html.dataset.retroSkin = skin.id;
       }
       setColorScheme(skin.palette.scheme);
-      activeObserver = installSchemeGuard(skin.palette.scheme);
-      if (prevSkinId && prevSkinId !== skin.id) {
-        cancelRetire();
-        removeHandoffStyle();
-      } else {
-        scheduleHandoffRetire(expectedStyleCount);
-      }
+      activeSchemeObserver = installSchemeGuard(skin.palette.scheme);
+      watchAndRetireHandoff(skin.id);
     },
 
     beginUnloadHandoff(skin, combinedCss, onExpire) {
       cancelRetire();
-      activeObserver?.disconnect();
-      activeObserver = undefined;
+      activeSchemeObserver?.disconnect();
+      activeSchemeObserver = undefined;
       clearHandoffTimer(state);
       disconnectHandoffObserver(state);
 
       if (typeof document === "undefined") return;
 
+      const hostMode = readHostMode();
+
       if (!skin || !combinedCss) {
         removeHandoffStyle();
-        restoreHostDocumentState(state);
+        restoreHostDocumentState(state, hostMode);
         return;
       }
 
@@ -255,7 +293,7 @@ export function createSkinSurfaceController(): SkinSurfaceController {
         state.timer = undefined;
         disconnectHandoffObserver(state);
         removeHandoffStyle();
-        restoreHostDocumentState(state);
+        restoreHostDocumentState(state, state.fallbackHostMode);
         onExpire?.();
       }, RELOAD_GRACE_MS);
     },

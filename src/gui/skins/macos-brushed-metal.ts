@@ -13,6 +13,14 @@ const METAL_SHEET_CSS = `
   background-repeat: no-repeat, repeat !important;
   background-attachment: fixed, fixed !important;
   background-position: 0 0, 0 0 !important;`;
+// Locally anchored brushed aluminum for independent / full-width surfaces (avoids background-attachment: fixed repaint cost)
+const METAL_LOCAL_CSS = `
+  background-color: #C7C7C7 !important;
+  background-image: var(--rs-metal-bg) !important;
+  background-size: 100% 100%, 512px 128px !important;
+  background-repeat: no-repeat, repeat !important;
+  background-attachment: scroll, scroll !important;
+  background-position: 0 0, 0 0 !important;`;
 
 // Unified soft pillowy Panther metallic button face (smooth top-to-bottom sheen, zero abrupt mid-face jump)
 const PANTHER_METAL_BTN =
@@ -259,7 +267,7 @@ ${r} [data-slot=session-header-drag] {
 
 /* Continuous brushed-aluminum 40px top chassis */
 ${r} [data-slot=titlebar-v2] {
-  ${METAL_SHEET_CSS}
+  ${METAL_LOCAL_CSS}
   border-bottom: none !important;
   box-shadow: none !important;
   color: #141414 !important;
@@ -290,7 +298,7 @@ ${r} [data-slot=vertical-tabs-mount] {
   background: transparent !important;
 }
 ${r} [data-slot=vertical-tabs-peek-surface] {
-  ${METAL_SHEET_CSS}
+  ${METAL_LOCAL_CSS}
 }
 ${r} [data-slot=vertical-tabs-mount] {
   padding-top: 0 !important;
@@ -336,22 +344,25 @@ ${r} #review-panel[aria-hidden="true"]::before {
 ${r} [data-slot=home-panel]::before,
 ${r} [data-component=new-session]::before,
 ${r} .settings-screen::before,
-${r} #review-panel::after,
 ${r} [data-slot=automations-header] {
-  ${METAL_SHEET_CSS}
+  ${METAL_LOCAL_CSS}
+  border-bottom: none !important;
+  box-shadow: none !important;
+  color: #141414 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.56) !important;
+}
+/* Sidebar header and right-panel top cap sit directly over #root's brushed aluminum sheet with no scrolled content underneath */
+${r} #review-panel::after,
+${r} [data-slot=sidebar-header] {
+  background: transparent !important;
   border-bottom: none !important;
   box-shadow: none !important;
   color: #141414 !important;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.56) !important;
 }
 ${r} [data-slot=sidebar-header] {
-  ${METAL_SHEET_CSS}
-  border-bottom: none !important;
-  box-shadow: none !important;
   padding-inline: 9px !important;
   margin-bottom: 0 !important;
-  color: #141414 !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.56) !important;
 }
 ${r} [data-slot=sidebar-header] :is(button, span, [data-slot=icon-svg]),
 ${r} [data-slot=collapsed-sidebar-toggle] :is(button, span, [data-slot=icon-svg]),
@@ -496,8 +507,8 @@ ${r} [data-slot=session-chat-panel] > div:first-child:not([data-slot=session-hea
 ${r} [data-slot=session-chat-panel] > div:first-child:not([data-slot=session-header-drag])::after {
   right: 0;
 }
-/* When right panel is closed, give chat panel the exact 9px right brushed-aluminum outer bezel */
-${r} [data-pane-row]:not(:has(> #review-panel:not([aria-hidden="true"]), > div > #review-panel:not([aria-hidden="true"]))) [data-slot=session-chat-panel] > div:first-child:not([data-slot=session-header-drag]) {
+/* Consistent 9px right brushed-aluminum bezel (forms Gutter 2 when right panel is open and outer right bezel when closed) */
+${r} [data-slot=session-chat-panel] > div:first-child:not([data-slot=session-header-drag]) {
   margin-right: 9px !important;
 }
 /* Collapse OpenCode's extra horizontal resize gutter wrapper so Gutter 2 === Gutter 1 === 9px */
@@ -506,12 +517,12 @@ ${r} [data-pane-row] > [data-component=resize-handle] {
   margin: 0 !important;
 }
 
-/* Pane 3 (Right Panel): shared y=39px top rim, native 9px left splitter (dimple via ::before at -7px) + 9px right bezel */
+/* Pane 3 (Right Panel): shared y=39px top rim, native 9px left splitter (dimple via ::before at -7px) + 8px right bezel matching OpenCode's contentWidth() */
 ${r} #review-panel {
   background: transparent !important;
   padding-top: 39px !important;
   padding-left: 0px !important;
-  padding-right: 9px !important;
+  padding-right: 8px !important;
   padding-bottom: 2px !important;
   margin-left: 0 !important;
   overflow: visible !important;
@@ -523,8 +534,6 @@ ${r} #review-panel::after {
   height: 39px !important;
 }
 ${r} #review-panel > [data-slot=session-review-content] {
-  min-width: 0 !important;
-  width: 100% !important;
   background: #FFFFFF !important;
   border: ${INSET_CAVITY_BORDER} !important;
   box-shadow: ${INSET_CAVITY_SHADOW} !important;
@@ -673,9 +682,6 @@ ${r} [data-session-title] > div {
   font-weight: 400 !important;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.56) !important;
 }
-${r} [data-pane-row]:has(#review-panel:not([aria-hidden="true"])) [data-session-title] > div {
-  padding-inline: 14px !important;
-}
 ${r} [data-session-title] > div > .min-w-0 {
   display: flex !important;
   justify-content: center !important;
@@ -754,7 +760,7 @@ ${r} [data-component=composer]:focus-within {
   box-shadow: 0 0 0 3px rgba(72, 146, 240, 0.44), inset 0 1px 2px rgba(0, 0, 0, 0.14) !important;
 }
 ${r} [data-component=composer] > div:has(> [data-slot=composer-controls]) {
-  ${METAL_SHEET_CSS}
+  ${METAL_LOCAL_CSS}
   border-top: 1px solid #888888 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
 }
@@ -914,7 +920,7 @@ ${r} :is([data-component=text-input-v2], [data-component=textarea-v2], [data-com
 
 /* Dialogs: continuous machined brushed aluminum sheet dialogs */
 ${r} [data-component=dialog-v2] [data-slot=dialog-container] {
-  ${METAL_SHEET_CSS}
+  ${METAL_LOCAL_CSS}
   border: 1px solid #5E5E5E !important;
   border-radius: 7px !important;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.80) !important;
@@ -948,7 +954,7 @@ ${r} [data-slot=search-list-row]:is([data-active=true], [data-selected], [aria-s
 
 /* Settings & Search Dialog on real brushed aluminum */
 ${r} .settings-screen {
-  ${METAL_SHEET_CSS}
+  ${METAL_LOCAL_CSS}
   border: none !important;
   border-radius: 0 !important;
 }
@@ -968,7 +974,7 @@ ${r} [data-component=search-list] {
   --search-list-surface: #C8C8C8 !important;
 }
 ${r} [data-component=search-list] [data-slot=search-list-header] {
-  ${METAL_SHEET_CSS}
+  ${METAL_LOCAL_CSS}
   color: #1A1A1A !important;
   font-weight: 600 !important;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.60) !important;

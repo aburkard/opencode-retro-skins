@@ -1,4 +1,4 @@
-import { createEffect, For, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, For, onCleanup, Show } from "solid-js";
 import type { Context, ShellTab } from "@opencode/plugin/gui";
 
 export interface TaskbarSessionItem {
@@ -9,6 +9,36 @@ export interface TaskbarSessionItem {
   readonly running: boolean;
   readonly attention: boolean;
   readonly isDraft: boolean;
+}
+
+export function sameSessionItem(
+  a: TaskbarSessionItem | undefined,
+  b: TaskbarSessionItem | undefined,
+): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.key === b.key &&
+    a.title === b.title &&
+    a.subtitle === b.subtitle &&
+    a.active === b.active &&
+    a.running === b.running &&
+    a.attention === b.attention &&
+    a.isDraft === b.isDraft
+  );
+}
+
+/** Read only the display title of a shell tab without subscribing to permission/form stores. */
+export function describeShellTabTitle(tab: ShellTab): string {
+  const ref = tab.session;
+  if (!ref) return "New Session";
+  try {
+    const title = ref.server.data.session.get(ref.id)?.title?.trim();
+    if (title) return title;
+  } catch {
+    // Session store may still be hydrating.
+  }
+  return ref.location?.directory.split("/").filter(Boolean).pop() || "Session";
 }
 
 export interface TaskbarKeyPartition {
@@ -555,10 +585,133 @@ export function MenuIcon(props: {
   );
 }
 
+function GroupMenuRow(props: {
+  readonly tabKey: string;
+  readonly getTab: (key: string) => ShellTab | undefined;
+  readonly onFocus: (key: string) => void;
+  readonly onCloseTab: (key: string) => void;
+  readonly onDismiss: () => void;
+}) {
+  const item = createMemo(
+    () => {
+      const tab = props.getTab(props.tabKey);
+      return tab ? describeShellTab(tab) : undefined;
+    },
+    undefined,
+    { equals: sameSessionItem },
+  );
+
+  return (
+    <Show when={item()}>
+      {(info) => (
+        <div
+          class="rs-grp-row"
+          data-active={info().active ? "true" : undefined}
+          data-attention={info().attention ? "true" : undefined}
+        >
+          <button
+            type="button"
+            class="rs-grp-item"
+            role="menuitem"
+            title={
+              info().subtitle
+                ? `${info().title} (${info().subtitle})`
+                : info().title
+            }
+            onClick={() => {
+              props.onDismiss();
+              props.onFocus(props.tabKey);
+            }}
+          >
+            <MenuIcon kind="session" size={15} />
+            <span class="rs-sm-label">{info().title}</span>
+            <Show when={info().attention}>
+              <span
+                class="rs-sm-dot rs-sm-dot--attention"
+                title="Needs attention"
+              />
+            </Show>
+            <Show when={!info().attention && info().running}>
+              <span class="rs-sm-dot rs-sm-dot--running" title="Running" />
+            </Show>
+          </button>
+          <button
+            type="button"
+            class="rs-grp-close"
+            title={`Close ${info().title}`}
+            aria-label={`Close ${info().title}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onCloseTab(props.tabKey);
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
+    </Show>
+  );
+}
+
+function StartMenuSessionRow(props: {
+  readonly tabKey: string;
+  readonly variant: "xp-luna" | "win95-classic";
+  readonly getTab: (key: string) => ShellTab | undefined;
+  readonly onSelect: (key: string) => void;
+}) {
+  const item = createMemo(
+    () => {
+      const tab = props.getTab(props.tabKey);
+      return tab ? describeShellTab(tab) : undefined;
+    },
+    undefined,
+    { equals: sameSessionItem },
+  );
+
+  return (
+    <Show when={item()}>
+      {(info) => (
+        <button
+          type="button"
+          class={
+            props.variant === "xp-luna" ? "rs-sm-xp-item" : "rs-sm-w95-item"
+          }
+          data-active={info().active ? "true" : undefined}
+          role="menuitem"
+          title={info().title}
+          onClick={() => props.onSelect(props.tabKey)}
+        >
+          <MenuIcon
+            kind="session"
+            size={props.variant === "xp-luna" ? 20 : 16}
+          />
+          <span class="rs-sm-label">{info().title}</span>
+          <Show when={props.variant === "xp-luna" && info().attention}>
+            <span
+              class="rs-sm-dot rs-sm-dot--attention"
+              title="Needs attention"
+            />
+          </Show>
+          <Show
+            when={
+              props.variant === "xp-luna"
+                ? !info().attention && info().running
+                : info().running
+            }
+          >
+            <span class="rs-sm-dot rs-sm-dot--running" title="Running" />
+          </Show>
+        </button>
+      )}
+    </Show>
+  );
+}
+
 export interface TaskbarGroupMenuProps {
   readonly variant: "xp-luna" | "win95-classic";
   readonly open: boolean;
-  readonly items: readonly TaskbarSessionItem[];
+  readonly tabKeys: readonly string[];
+  readonly getTab: (key: string) => ShellTab | undefined;
   readonly anchorRight: number;
   readonly onFocus: (key: string) => void;
   readonly onCloseTab: (key: string) => void;
@@ -593,7 +746,7 @@ export function TaskbarGroupMenu(props: TaskbarGroupMenuProps) {
   });
 
   return (
-    <Show when={props.open && props.items.length > 0}>
+    <Show when={props.open && props.tabKeys.length > 0}>
       <div
         ref={menuRef}
         class={`rs-grp-menu rs-grp-menu--${props.variant}`}
@@ -602,55 +755,15 @@ export function TaskbarGroupMenu(props: TaskbarGroupMenuProps) {
         aria-label="More open sessions"
       >
         <div class="rs-grp-list">
-          <For each={props.items}>
-            {(item) => (
-              <div
-                class="rs-grp-row"
-                data-active={item.active ? "true" : undefined}
-                data-attention={item.attention ? "true" : undefined}
-              >
-                <button
-                  type="button"
-                  class="rs-grp-item"
-                  role="menuitem"
-                  title={
-                    item.subtitle
-                      ? `${item.title} (${item.subtitle})`
-                      : item.title
-                  }
-                  onClick={() => {
-                    props.onDismiss();
-                    props.onFocus(item.key);
-                  }}
-                >
-                  <MenuIcon kind="session" size={15} />
-                  <span class="rs-sm-label">{item.title}</span>
-                  <Show when={item.attention}>
-                    <span
-                      class="rs-sm-dot rs-sm-dot--attention"
-                      title="Needs attention"
-                    />
-                  </Show>
-                  <Show when={!item.attention && item.running}>
-                    <span
-                      class="rs-sm-dot rs-sm-dot--running"
-                      title="Running"
-                    />
-                  </Show>
-                </button>
-                <button
-                  type="button"
-                  class="rs-grp-close"
-                  title={`Close ${item.title}`}
-                  aria-label={`Close ${item.title}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    props.onCloseTab(item.key);
-                  }}
-                >
-                  ×
-                </button>
-              </div>
+          <For each={props.tabKeys}>
+            {(key) => (
+              <GroupMenuRow
+                tabKey={key}
+                getTab={props.getTab}
+                onFocus={props.onFocus}
+                onCloseTab={props.onCloseTab}
+                onDismiss={props.onDismiss}
+              />
             )}
           </For>
         </div>
@@ -662,7 +775,8 @@ export function TaskbarGroupMenu(props: TaskbarGroupMenuProps) {
 export interface RetroStartMenuProps {
   readonly variant: "xp-luna" | "win95-classic";
   readonly open: boolean;
-  readonly sessions: readonly TaskbarSessionItem[];
+  readonly sessionKeys: readonly string[];
+  readonly getTab: (key: string) => ShellTab | undefined;
   readonly workspaceName: string;
   readonly ctx: Context & {
     readonly stores: { readonly prefs: { readonly value: unknown } };
@@ -746,7 +860,9 @@ export function RetroStartMenu(props: RetroStartMenuProps) {
       props.ctx.commands.run("terminal.toggle");
     });
 
-  const recentSessions = () => props.sessions.slice(0, 6);
+  const recentKeys = () => props.sessionKeys;
+  const focusSession = (key: string) =>
+    runAndClose(() => props.ctx.tabs.focus(key));
 
   return (
     <Show when={props.open}>
@@ -802,27 +918,17 @@ export function RetroStartMenu(props: RetroStartMenuProps) {
                 <span>Automations</span>
               </button>
 
-              <Show when={recentSessions().length > 0}>
+              <Show when={recentKeys().length > 0}>
                 <div class="rs-sm-w95-sep" />
                 <div class="rs-sm-w95-heading">Open Sessions</div>
-                <For each={recentSessions()}>
-                  {(item) => (
-                    <button
-                      type="button"
-                      class="rs-sm-w95-item"
-                      data-active={item.active ? "true" : undefined}
-                      role="menuitem"
-                      title={item.title}
-                      onClick={() =>
-                        runAndClose(() => props.ctx.tabs.focus(item.key))
-                      }
-                    >
-                      <MenuIcon kind="session" size={16} />
-                      <span class="rs-sm-label">{item.title}</span>
-                      <Show when={item.running}>
-                        <span class="rs-sm-dot rs-sm-dot--running" />
-                      </Show>
-                    </button>
+                <For each={recentKeys()}>
+                  {(key) => (
+                    <StartMenuSessionRow
+                      tabKey={key}
+                      variant="win95-classic"
+                      getTab={props.getTab}
+                      onSelect={focusSession}
+                    />
                   )}
                 </For>
               </Show>
@@ -991,35 +1097,16 @@ export function RetroStartMenu(props: RetroStartMenuProps) {
                   <span class="rs-sm-label">Automations</span>
                 </button>
 
-                <Show when={recentSessions().length > 0}>
+                <Show when={recentKeys().length > 0}>
                   <div class="rs-sm-xp-divider" />
-                  <For each={recentSessions()}>
-                    {(item) => (
-                      <button
-                        type="button"
-                        class="rs-sm-xp-item"
-                        data-active={item.active ? "true" : undefined}
-                        role="menuitem"
-                        title={item.title}
-                        onClick={() =>
-                          runAndClose(() => props.ctx.tabs.focus(item.key))
-                        }
-                      >
-                        <MenuIcon kind="session" size={20} />
-                        <span class="rs-sm-label">{item.title}</span>
-                        <Show when={item.attention}>
-                          <span
-                            class="rs-sm-dot rs-sm-dot--attention"
-                            title="Needs attention"
-                          />
-                        </Show>
-                        <Show when={!item.attention && item.running}>
-                          <span
-                            class="rs-sm-dot rs-sm-dot--running"
-                            title="Running"
-                          />
-                        </Show>
-                      </button>
+                  <For each={recentKeys()}>
+                    {(key) => (
+                      <StartMenuSessionRow
+                        tabKey={key}
+                        variant="xp-luna"
+                        getTab={props.getTab}
+                        onSelect={focusSession}
+                      />
                     )}
                   </For>
                 </Show>

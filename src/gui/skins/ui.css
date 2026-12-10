@@ -488,16 +488,7 @@
   padding: 0 2px 0 9px;
   justify-content: space-between;
   gap: 10px;
-  background-color: #c7c7c7;
-  background-image: var(--rs-metal-bg);
-  background-size:
-    100vw 100%,
-    512px 128px;
-  background-repeat: no-repeat, repeat;
-  background-attachment: fixed, fixed;
-  background-position:
-    0 0,
-    0 0;
+  background: transparent;
   border-top: none;
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2);
   color: #1c1c1c;
@@ -1090,6 +1081,13 @@
   text-shadow: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .rs-wa-eq[data-busy="true"] .rs-wa-eq-bar,
+  .rs-crt-cursor {
+    animation: none;
+  }
+}
+
 /* ===== CUSTOM SKIN-MATCHED WINDOW CONTROLS (REPLACES MACOS STOPLIGHTS) ===== */
 
 .rs-wc {
@@ -1449,68 +1447,51 @@
 /* Make the 40px top window bar (sidebar, chat header left of top-right actions, Home, New Session, Automations, Settings)
    and the retro bottom chrome bar draggable like native classic windows (e.g. Panther brushed metal),
    while keeping every button, menu, tab, input, popup, and panel body interactive.
-   Targeting `[data-session-title] > div > .min-w-0` (rather than `[data-session-title] > div` or `#review-panel`)
-   keeps zero `app-region: drag` surface behind the fixed top-right action & right-sidebar toggle buttons. */
+   Comma-separated selectors keep every rule in Blink's fast tag/class/attribute RuleSet buckets
+   (avoiding multi-argument rightmost `:is(...)` universal buckets), and targeting
+   `[data-session-title] > div > .min-w-0` leaves zero drag region behind the fixed top-right buttons. */
 :root[data-retro-skin] [data-session-title] > div > .min-w-0 {
   height: 100% !important;
   display: flex !important;
   align-items: center !important;
 }
 
-:root[data-retro-skin]
-  #root:not([aria-hidden])
-  :is(
-    [data-slot="sidebar-header"],
-    [data-session-title] > div > .min-w-0,
-    [data-slot="home-panel"],
-    [data-component="new-session"],
-    [data-slot="automations-header"],
-    .settings-screen,
-    .rs-bar
-  ) {
+:root[data-retro-skin] #root:not([aria-hidden]) [data-slot="sidebar-header"],
+:root[data-retro-skin] #root:not([aria-hidden]) [data-session-title] > div > .min-w-0,
+:root[data-retro-skin] #root:not([aria-hidden]) [data-slot="home-panel"],
+:root[data-retro-skin] #root:not([aria-hidden]) [data-component="new-session"],
+:root[data-retro-skin] #root:not([aria-hidden]) [data-slot="automations-header"],
+:root[data-retro-skin] #root:not([aria-hidden]) .settings-screen,
+:root[data-retro-skin] #root:not([aria-hidden]) .rs-bar {
   -webkit-app-region: drag;
   app-region: drag;
 }
 
-:root[data-retro-skin]
-  #root:not([aria-hidden])
-  :is(
-    [data-slot="home-panel"] > div,
-    [data-component="new-session"] > div,
-    .settings-screen > div,
-    [data-session-title] .session-header-actions,
-    [data-slot="session-review-toggle"],
-    [data-slot="session-review-panel-toggle"],
-    [data-slot="collapsed-sidebar-toggle"],
-    [data-component="resize-handle"],
-    .rs-wc,
-    .rs-sm,
-    .rs-grp
-  ),
-:root[data-retro-skin]
-  #root:not([aria-hidden])
-  :is(
-    [data-slot="sidebar-header"],
-    [data-session-title] > div > .min-w-0,
-    [data-slot="automations-header"],
-    .rs-bar
-  )
-  :is(
-    button,
-    a,
-    input,
-    textarea,
-    select,
-    [role="button"],
-    [role="menuitem"],
-    [role="tab"],
-    [contenteditable],
-    [data-slot="session-location-trigger"],
-    [data-component="button-v2"],
-    [data-component="icon-button-v2"],
-    .rs-bar-btn,
-    .rs-tray-btn
-  ) {
+:root[data-retro-skin] #root:not([aria-hidden]) [data-slot="home-panel"] > div,
+:root[data-retro-skin] #root:not([aria-hidden]) [data-component="new-session"] > div,
+:root[data-retro-skin] #root:not([aria-hidden]) .settings-screen > div,
+:root[data-retro-skin] #root:not([aria-hidden]) [data-session-title] .session-header-actions,
+:root[data-retro-skin] #root:not([aria-hidden]) [data-slot="session-review-toggle"],
+:root[data-retro-skin] #root:not([aria-hidden]) [data-slot="session-review-panel-toggle"],
+:root[data-retro-skin] #root:not([aria-hidden]) [data-slot="collapsed-sidebar-toggle"],
+:root[data-retro-skin] #root:not([aria-hidden]) [data-component="resize-handle"],
+:root[data-retro-skin] #root:not([aria-hidden]) .rs-wc,
+:root[data-retro-skin] #root:not([aria-hidden]) .rs-sm,
+:root[data-retro-skin] #root:not([aria-hidden]) .rs-grp,
+:root[data-retro-skin] #root:not([aria-hidden]) :is([data-slot="sidebar-header"], [data-session-title] > div > .min-w-0, [data-slot="automations-header"], .rs-bar) button,
+:root[data-retro-skin] #root:not([aria-hidden]) :is([data-slot="sidebar-header"], [data-session-title] > div > .min-w-0, [data-slot="automations-header"], .rs-bar) a,
+:root[data-retro-skin] #root:not([aria-hidden]) :is([data-slot="sidebar-header"], [data-session-title] > div > .min-w-0, [data-slot="automations-header"], .rs-bar) input,
+:root[data-retro-skin] #root:not([aria-hidden]) :is([data-slot="sidebar-header"], [data-session-title] > div > .min-w-0, [data-slot="automations-header"], .rs-bar) textarea,
+:root[data-retro-skin] #root:not([aria-hidden]) :is([data-slot="sidebar-header"], [data-session-title] > div > .min-w-0, [data-slot="automations-header"], .rs-bar) select,
+:root[data-retro-skin] #root:not([aria-hidden]) :is([data-slot="sidebar-header"], [data-session-title] > div > .min-w-0, [data-slot="automations-header"], .rs-bar) [role="button"],
+:root[data-retro-skin] #root:not([aria-hidden]) :is([data-slot="sidebar-header"], [data-session-title] > div > .min-w-0, [data-slot="automations-header"], .rs-bar) [role="menuitem"],
+:root[data-retro-skin] #root:not([aria-hidden]) :is([data-slot="sidebar-header"], [data-session-title] > div > .min-w-0, [data-slot="automations-header"], .rs-bar) [role="tab"],
+:root[data-retro-skin] #root:not([aria-hidden]) :is([data-slot="sidebar-header"], [data-session-title] > div > .min-w-0, [data-slot="automations-header"], .rs-bar) [contenteditable],
+:root[data-retro-skin] #root:not([aria-hidden]) :is([data-slot="sidebar-header"], [data-session-title] > div > .min-w-0, [data-slot="automations-header"], .rs-bar) [data-slot="session-location-trigger"],
+:root[data-retro-skin] #root:not([aria-hidden]) :is([data-slot="sidebar-header"], [data-session-title] > div > .min-w-0, [data-slot="automations-header"], .rs-bar) [data-component="button-v2"],
+:root[data-retro-skin] #root:not([aria-hidden]) :is([data-slot="sidebar-header"], [data-session-title] > div > .min-w-0, [data-slot="automations-header"], .rs-bar) [data-component="icon-button-v2"],
+:root[data-retro-skin] #root:not([aria-hidden]) .rs-bar-btn,
+:root[data-retro-skin] #root:not([aria-hidden]) .rs-tray-btn {
   -webkit-app-region: no-drag;
   app-region: no-drag;
 }
@@ -1524,23 +1505,18 @@
   border-left: none !important;
 }
 
-/* Fill 100% of #review-panel width while keeping panel body layout/paint-contained */
+/* Fill #review-panel width at rest while preserving OpenCode's native `contain: strict` and `--panel-hold-width` during animations */
 :root[data-retro-skin] #review-panel > [data-slot="session-review-content"] {
   min-width: 100% !important;
-  contain: none !important;
   position: relative !important;
   z-index: 2 !important;
 }
 
-:root[data-retro-skin] #review-panel [data-slot="tabs-content"] {
-  contain: layout style paint !important;
-}
-
-/* Right-align context usage, cost meter, details action & review-panel toggle in the unbroken 40px top titlebar */
+/* Right-align context usage, cost meter, details action & review-panel toggle in the unbroken 40px top titlebar (logical insets for LTR/RTL) */
 :root[data-retro-skin] [data-session-title] .session-header-actions {
   position: fixed !important;
   top: 6px !important;
-  right: 44px !important;
+  inset-inline-end: 44px !important;
   height: 28px !important;
   z-index: 45 !important;
   display: inline-flex !important;
@@ -1563,7 +1539,7 @@
   > [data-slot="session-review-toggle"] {
   position: fixed !important;
   top: 6px !important;
-  right: 12px !important;
+  inset-inline-end: 12px !important;
   height: 28px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -1575,16 +1551,20 @@
   display: none !important;
 }
 
+/* Reserve top-right header room ONLY when `#review-panel` is closed (exact bounded 4-wrapper host path) */
 :root[data-retro-skin]
   [data-pane-row]:not(
     :has(
-        > #review-panel:not([aria-hidden="true"]),
-        > div > #review-panel:not([aria-hidden="true"])
+        > [data-slot="session-side-panel-presence"]
+          > [data-slot="session-side-panel-content"]
+          > [data-slot="session-side-region"]
+          > [data-slot="session-side-region-presence"]
+          > #review-panel:not([aria-hidden="true"])
       )
   )
   [data-session-title]
   > div {
-  padding-right: 225px !important;
+  padding-inline-end: 225px !important;
 }
 
 /* Let scrolled chat content slide cleanly straight under the crisp 1px titlebar border (no awkward 8px floating cutoff) */
@@ -1858,7 +1838,10 @@
   box-sizing: border-box;
   text-align: left;
 }
-.rs-sm :is(div, section, button, span) {
+.rs-sm div,
+.rs-sm section,
+.rs-sm button,
+.rs-sm span {
   box-sizing: border-box;
 }
 .rs-sm-icon {
@@ -2220,7 +2203,9 @@
   box-sizing: border-box;
   overflow: hidden;
 }
-.rs-grp-menu :is(div, button, span) {
+.rs-grp-menu div,
+.rs-grp-menu button,
+.rs-grp-menu span {
   box-sizing: border-box;
 }
 .rs-grp-menu--xp-luna {

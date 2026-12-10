@@ -1,8 +1,10 @@
 import type { SkinCssOptions, SkinTokenPalette } from "./types.js";
 
 /**
- * Shared non-universal selector helpers so Blink never falls back to its universal `*` rule bucket
- * (which otherwise gets tested right-to-left on every DOM node during sidebar drag & reorder).
+ * Shared selector target lists & Blink RuleSet fast-bucket expansion helper.
+ * Blink places selectors whose rightmost compound is a multi-argument `:is(...)` into
+ * `universal_rules_`; expanding them to comma-separated selectors indexes each rule
+ * into Blink's fast tag/class/attribute hash buckets.
  */
 export const SCROLLBAR_TARGETS =
   ":is([data-scrollable], [data-slot=vertical-tabs-scroll], pre, textarea, .rs-sm-all-list, .rs-grp-list)";
@@ -10,7 +12,60 @@ export const SCROLLBAR_TARGETS =
 export const TEXT_DESC =
   ":is(span, a, button, svg, [data-slot=tab-title], [data-slot=icon-svg], h1, h2, h3, p, bdi, strong, small, code, kbd)";
 
-/** Crisp 0px corners for square retro skins without a universal `* { border-radius: 0 }` rule. */
+const SQUARE_RADIUS_TARGETS = [
+  "button",
+  "input",
+  "select",
+  "textarea",
+  "pre",
+  "code",
+  "[data-titlebar-tab]",
+  "[data-titlebar-tab-action]",
+  "[data-slot=vertical-tabs-scroll]",
+  "[data-slot=tabs-trigger-wrapper]",
+  "[data-slot=tabs-v2-trigger-wrapper]",
+  "[data-slot=tabs-trigger]",
+  "[data-slot=tabs-v2-trigger]",
+  "[data-slot=titlebar-update]",
+  "[data-slot=dialog-container]",
+  "[data-slot=dialog-close-button]",
+  "[data-slot=search-list-row]",
+  "[data-slot=switch-control]",
+  "[data-slot=user-message-text]",
+  "[data-slot=tab-close]",
+  "[data-component=composer]",
+  "[data-component=button-v2]",
+  "[data-component=icon-button-v2]",
+  "[data-component=text-input-v2]",
+  "[data-component=textarea-v2]",
+  "[data-component=select-v2]",
+  "[data-component=menu-v2-content]",
+  "[data-component=menu-v2-item]",
+  "[data-component=popover-content]",
+  "[data-component=theme-picker-popover]",
+  "[data-component=tooltip-v2]",
+  "[data-component=hover-card-content]",
+  "[data-component=markdown-code]",
+  "[data-component=bash-output]",
+  "[data-component=settings-list]",
+  "[data-component=browser-address]",
+  "[data-component=card]",
+  ".toast-v2",
+  ".sd-seg",
+  ".sd-seg-btn",
+  ".sd-filter-pill",
+  ".sd-rowline",
+  ".sd-ctx-menu",
+  ".sd-agent",
+] as const;
+
+const DOT_RADIUS_TARGETS = [
+  "[data-slot=tab-status-dot]",
+  "[data-slot=tab-avatar-unread-dot]",
+  "[data-slot=project-avatar-unread-dot]",
+] as const;
+
+/** Crisp 0px corners for square retro skins using fast hash-bucketed comma-separated selectors. */
 export function buildSquareRadiusCss(r: string): string {
   return `${r} {
   --radius-xs: 0px !important;
@@ -19,12 +74,117 @@ export function buildSquareRadiusCss(r: string): string {
   --radius-lg: 0px !important;
   --radius-xl: 0px !important;
 }
-${r} :is(button, input, select, textarea, pre, code, [data-titlebar-tab], [data-titlebar-tab-action], [data-slot=vertical-tabs-scroll], [data-slot=tabs-trigger-wrapper], [data-slot=tabs-v2-trigger-wrapper], [data-slot=tabs-trigger], [data-slot=tabs-v2-trigger], [data-slot=titlebar-update], [data-slot=dialog-container], [data-slot=dialog-close-button], [data-slot=search-list-row], [data-slot=switch-control], [data-slot=user-message-text], [data-slot=tab-close], [data-component=composer], [data-component=button-v2], [data-component=icon-button-v2], [data-component=text-input-v2], [data-component=textarea-v2], [data-component=select-v2], [data-component=menu-v2-content], [data-component=menu-v2-item], [data-component=popover-content], [data-component=theme-picker-popover], [data-component=tooltip-v2], [data-component=hover-card-content], [data-component=markdown-code], [data-component=bash-output], [data-component=settings-list], [data-component=browser-address], [data-component=card], .toast-v2, .sd-seg, .sd-seg-btn, .sd-filter-pill, .sd-rowline, .sd-ctx-menu, .sd-agent) {
+${SQUARE_RADIUS_TARGETS.map((t) => `${r} ${t}`).join(",\n")} {
   border-radius: 0 !important;
 }
-${r} :is([data-slot=tab-status-dot], [data-slot=tab-avatar-unread-dot], [data-slot=project-avatar-unread-dot]) {
+${DOT_RADIUS_TARGETS.map((t) => `${r} ${t}`).join(",\n")} {
   border-radius: 9999px !important;
 }`;
+}
+
+/** Split a CSS selector list on top-level commas (ignoring commas inside parentheses/brackets/quotes). */
+function splitTopLevelCommas(input: string): string[] {
+  const parts: string[] = [];
+  let paren = 0;
+  let bracket = 0;
+  let quote: string | null = null;
+  let start = 0;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (quote) {
+      if (ch === "\\" && i + 1 < input.length) {
+        i++;
+      } else if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === "(") {
+      paren++;
+    } else if (ch === ")") {
+      if (paren > 0) paren--;
+    } else if (ch === "[") {
+      bracket++;
+    } else if (ch === "]") {
+      if (bracket > 0) bracket--;
+    } else if (ch === "," && paren === 0 && bracket === 0) {
+      parts.push(input.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(input.slice(start));
+  return parts;
+}
+
+/**
+ * Expands multi-argument `:is(...)` inside the rightmost compound of each selector into
+ * comma-separated selectors so Blink indexes every rule in its fast tag/class/attribute
+ * hash buckets instead of `universal_rules_`.
+ */
+export function expandRightmostIs(css: string): string {
+  const expandOnce = (sels: string[]): { out: string[]; changed: boolean } => {
+    const out: string[] = [];
+    let changed = false;
+    for (const trimmed of sels) {
+      if (!trimmed) continue;
+      let lp = 0;
+      let lb = 0;
+      let lastComb = -1;
+      for (let i = 0; i < trimmed.length; i++) {
+        const c = trimmed[i];
+        if (c === "(") lp++;
+        else if (c === ")") lp--;
+        else if (c === "[") lb++;
+        else if (c === "]") lb--;
+        else if (
+          lp === 0 &&
+          lb === 0 &&
+          (c === " " || c === ">" || c === "+" || c === "~")
+        ) {
+          lastComb = i;
+        }
+      }
+      const prefix = trimmed.slice(0, lastComb + 1);
+      const right = trimmed.slice(lastComb + 1);
+      const m = right.match(/^(.*?):is\(([^()]+)\)(.*)$/);
+      if (m) {
+        const [, beforeIs, inner, afterIs] = m;
+        const args = splitTopLevelCommas(inner)
+          .map((a) => a.trim())
+          .filter(Boolean);
+        if (args.length > 1) {
+          changed = true;
+          for (const arg of args) {
+            out.push(`${prefix}${beforeIs}${arg}${afterIs}`);
+          }
+          continue;
+        }
+      }
+      out.push(trimmed);
+    }
+    return { out, changed };
+  };
+
+  return css.replace(
+    /(^|[}\n])([^{}@/\n][^{}@]*?)\{/g,
+    (match, lead: string, rawSelectorList: string) => {
+      if (!rawSelectorList.includes(":is(")) return match;
+      let current = splitTopLevelCommas(rawSelectorList)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      let anyChanged = false;
+      for (let pass = 0; pass < 3; pass++) {
+        const res = expandOnce(current);
+        current = res.out;
+        if (!res.changed) break;
+        anyChanged = true;
+      }
+      if (!anyChanged) return match;
+      return `${lead}${current.join(",\n")} {`;
+    },
+  );
 }
 
 /**

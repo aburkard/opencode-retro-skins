@@ -174,13 +174,19 @@ ${r} [data-slot=session-header-drag] {
   box-shadow: none !important;
 }
 
-${r} body {
+/* Scope phosphor glow to chrome & headers rather than inheriting blurred text-shadow onto every transcript glyph */
+${r} [data-slot=titlebar-v2],
+${r} [data-slot=sidebar-header],
+${r} [data-session-title] > div,
+${r} [data-slot=vertical-tabs-sidebar] [data-titlebar-tab],
+${r} [data-slot=automations-header],
+${r} [data-component=dialog-v2] [data-slot=dialog-header] {
   text-shadow: 0 0 4px rgba(255, 176, 0, 0.24);
 }
 
 ${
   options.crtScanlines
-    ? `/* Subtle non-blocking CRT scanlines */
+    ? `/* Subtle non-blocking CRT scanlines promoted to its own static GPU layer */
 ${r} body::after {
   content: "";
   position: fixed;
@@ -188,6 +194,7 @@ ${r} body::after {
   z-index: 99999;
   pointer-events: none;
   contain: strict;
+  transform: translateZ(0);
   background: repeating-linear-gradient(
     180deg,
     rgba(0, 0, 0, 0) 0px,
