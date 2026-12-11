@@ -592,6 +592,12 @@ ${r} [data-component=search-list] [data-slot=search-list-fade] {
 
 /* Switch -> classic Win95 recessed box */
 ${r} [data-component=switch] [data-slot=switch-control] {
+  box-sizing: border-box !important;
+  width: 32px !important;
+  height: 18px !important;
+  padding: 2px !important;
+  border: none !important;
+  border-radius: 0 !important;
   background: #FFFFFF !important;
   box-shadow: ${W95_SUNKEN} !important;
 }
@@ -599,10 +605,28 @@ ${r} [data-component=switch][data-checked] [data-slot=switch-control],
 ${r} [data-component=switch] [data-slot=switch-control][data-checked] {
   background: #008080 !important;
 }
-${r} [data-component=switch] [data-slot=switch-thumb] {
+${r} [data-component=switch] [data-slot=switch-thumb],
+${r} [data-component=switch]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-thumb] {
+  box-sizing: border-box !important;
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 0 !important;
   background: #C0C0C0 !important;
   box-shadow: ${W95_RAISED} !important;
   border: none !important;
+  transform: translateX(0) !important;
+}
+${r} [data-component=switch][data-checked] [data-slot=switch-thumb],
+${r} [data-component=switch] [data-slot=switch-thumb][data-checked],
+${r} [data-component=switch][data-checked]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-thumb] {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 0 !important;
+  transform: translateX(14px) !important;
+}
+${r} [data-component=switch]:dir(rtl)[data-checked] [data-slot=switch-thumb],
+${r} [data-component=switch]:dir(rtl)[data-checked]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-thumb] {
+  transform: translateX(-14px) !important;
 }
 
 /* Authentic 2x2 pixel checkered Win95 Scrollbar */

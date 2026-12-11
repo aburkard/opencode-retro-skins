@@ -588,16 +588,62 @@ ${r} [data-component=search-list] [data-slot=search-list-fade] {
   display: none !important;
 }
 
-/* Switch -> Aqua pill */
+/* Switch -> authentic Mac OS X Aqua pill groove + concentric pearl glass orb */
 ${r} [data-component=switch] [data-slot=switch-control] {
+  box-sizing: border-box !important;
+  width: 34px !important;
+  height: 18px !important;
+  padding: 1px !important;
   border-radius: 9999px !important;
-  border: 1px solid #8A8A8A !important;
-  background: linear-gradient(180deg, #D5D5D5 0%, #EFEFEF 100%) !important;
+  border: 1px solid #8A8E94 !important;
+  background: linear-gradient(180deg, #BFC4CA 0%, #D9DCE1 44%, #ECEEF1 82%, #F7F8F9 100%) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.26), inset 0 -1px 0 rgba(255, 255, 255, 0.72), 0 1px 0 rgba(255, 255, 255, 0.80) !important;
+  overflow: visible !important;
+}
+${r} [data-component=switch]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-control] {
+  border-color: #74787F !important;
+  background: linear-gradient(180deg, #C6CBD1 0%, #E0E3E7 44%, #F2F3F5 82%, #FAFAFB 100%) !important;
 }
 ${r} [data-component=switch][data-checked] [data-slot=switch-control],
 ${r} [data-component=switch] [data-slot=switch-control][data-checked] {
   background: ${AQUA_BLUE_GEL} !important;
-  border-color: #1C5199 !important;
+  border-color: #1B529E !important;
+  box-shadow: inset 0 1px 2px rgba(8, 36, 94, 0.34), inset 0 -1px 1px rgba(175, 228, 255, 0.58), 0 1px 0 rgba(255, 255, 255, 0.80) !important;
+}
+${r} [data-component=switch][data-checked]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-control] {
+  background: ${AQUA_BLUE_GEL_HOVER} !important;
+  border-color: #164890 !important;
+}
+${r} [data-component=switch] [data-slot=switch-thumb],
+${r} [data-component=switch]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-thumb] {
+  box-sizing: border-box !important;
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(90, 95, 102, 0.52) !important;
+  background: radial-gradient(ellipse 64% 38% at 50% 22%, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.48) 70%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, #FFFFFF 0%, #EFEFEF 46%, #DCDCDC 58%, #F6F6F6 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 1px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.34) !important;
+  transform: translateX(0) !important;
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), border-color 120ms ease-out !important;
+}
+${r} [data-component=switch][data-checked] [data-slot=switch-thumb],
+${r} [data-component=switch] [data-slot=switch-thumb][data-checked],
+${r} [data-component=switch][data-checked]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-thumb] {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(16, 62, 136, 0.42) !important;
+  background: radial-gradient(ellipse 64% 38% at 50% 22%, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.52) 70%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, #FFFFFF 0%, #F2F6FC 46%, #E2E9F4 58%, #F8FBFF 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 1px rgba(14, 52, 118, 0.16), 0 1px 2px rgba(8, 34, 84, 0.42) !important;
+  transform: translateX(16px) !important;
+}
+${r} [data-component=switch]:dir(rtl)[data-checked] [data-slot=switch-thumb],
+${r} [data-component=switch]:dir(rtl)[data-checked]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-thumb] {
+  transform: translateX(-16px) !important;
+}
+${r} [data-component=switch]:not([data-readonly]) [data-slot=switch-input]:focus-visible ~ [data-slot=switch-control] {
+  outline: 2px solid #4694F2 !important;
+  outline-offset: 1px !important;
 }
 
 /* Iconic Mac OS X 10.2 Jaguar Aqua Blue Glass Tube Scrollbar with visible grooved trough */

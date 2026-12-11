@@ -31,6 +31,7 @@ const SQUARE_RADIUS_TARGETS = [
   "[data-slot=dialog-close-button]",
   "[data-slot=search-list-row]",
   "[data-slot=switch-control]",
+  "[data-slot=switch-thumb]",
   "[data-slot=user-message-text]",
   "[data-slot=tab-close]",
   "[data-component=composer]",

@@ -672,15 +672,44 @@ ${r} [data-component=search-list] [data-slot=search-list-fade] {
 
 /* XP Switch */
 ${r} [data-component=switch] [data-slot=switch-control] {
+  box-sizing: border-box !important;
+  width: 32px !important;
+  height: 18px !important;
+  padding: 1px !important;
   border-radius: 3px !important;
   border: 1px solid #1C5180 !important;
-  background: #FFFFFF !important;
-  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.16) !important;
+  background: linear-gradient(180deg, #DCE0E8 0%, #F6F5F0 55%, #FFFFFF 100%) !important;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.18) !important;
 }
 ${r} [data-component=switch][data-checked] [data-slot=switch-control],
 ${r} [data-component=switch] [data-slot=switch-control][data-checked] {
   background: linear-gradient(180deg, #5BB65B 0%, #3A963A 100%) !important;
   border-color: #1F6E1F !important;
+  box-shadow: inset 0 1px 2px rgba(10, 58, 10, 0.28) !important;
+}
+${r} [data-component=switch] [data-slot=switch-thumb],
+${r} [data-component=switch]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-thumb] {
+  box-sizing: border-box !important;
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 2px !important;
+  border: 1px solid #7F9DB9 !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F5F4EE 55%, #E3DFD3 100%) !important;
+  box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 #D6D0C4, 0 1px 1px rgba(0, 0, 0, 0.16) !important;
+  transform: translateX(0) !important;
+}
+${r} [data-component=switch][data-checked] [data-slot=switch-thumb],
+${r} [data-component=switch] [data-slot=switch-thumb][data-checked],
+${r} [data-component=switch][data-checked]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-thumb] {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 2px !important;
+  border: 1px solid #2A752A !important;
+  transform: translateX(14px) !important;
+}
+${r} [data-component=switch]:dir(rtl)[data-checked] [data-slot=switch-thumb],
+${r} [data-component=switch]:dir(rtl)[data-checked]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-thumb] {
+  transform: translateX(-14px) !important;
 }
 
 /* XP Scrollbars — chunky periwinkle-blue Luna thumb with iconic 3-bar embossed grip */

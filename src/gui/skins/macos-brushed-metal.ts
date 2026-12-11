@@ -984,16 +984,62 @@ ${r} [data-component=search-list] [data-slot=search-list-fade] {
   display: none !important;
 }
 
-/* Switch */
+/* Switch -> Panther brushed-aluminum recessed pill groove + concentric machined silver-pearl orb */
 ${r} [data-component=switch] [data-slot=switch-control] {
+  box-sizing: border-box !important;
+  width: 34px !important;
+  height: 18px !important;
+  padding: 1px !important;
   border-radius: 9999px !important;
-  border: 1px solid #6E6E6E !important;
-  background: linear-gradient(180deg, #C0C0C0 0%, #E6E6E6 100%) !important;
+  border: 1px solid #686B70 !important;
+  background: linear-gradient(180deg, #A4A7AC 0%, #C2C5CA 44%, #D9DBDF 82%, #E8E9EC 100%) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.56), 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+  overflow: visible !important;
+}
+${r} [data-component=switch]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-control] {
+  border-color: #585B60 !important;
+  background: linear-gradient(180deg, #AEB1B6 0%, #CACDD2 44%, #E0E2E6 82%, #EFEFF2 100%) !important;
 }
 ${r} [data-component=switch][data-checked] [data-slot=switch-control],
 ${r} [data-component=switch] [data-slot=switch-control][data-checked] {
   background: ${PANTHER_BLUE_GEL} !important;
-  border-color: #1E54A3 !important;
+  border-color: #1C509B !important;
+  box-shadow: inset 0 1px 2px rgba(8, 36, 94, 0.38), inset 0 -1px 1px rgba(175, 225, 255, 0.52), 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+${r} [data-component=switch][data-checked]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-control] {
+  background: ${PANTHER_BLUE_GEL_HOVER} !important;
+  border-color: #16468C !important;
+}
+${r} [data-component=switch] [data-slot=switch-thumb],
+${r} [data-component=switch]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-thumb] {
+  box-sizing: border-box !important;
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(72, 76, 82, 0.56) !important;
+  background: radial-gradient(ellipse 64% 38% at 50% 22%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.38) 72%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, #FFFFFF 0%, #F2F2F2 30%, #DFDFDF 66%, #CECECE 90%, #E8E8E8 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 1px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.38) !important;
+  transform: translateX(0) !important;
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), border-color 120ms ease-out !important;
+}
+${r} [data-component=switch][data-checked] [data-slot=switch-thumb],
+${r} [data-component=switch] [data-slot=switch-thumb][data-checked],
+${r} [data-component=switch][data-checked]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-thumb] {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(16, 60, 130, 0.44) !important;
+  background: radial-gradient(ellipse 64% 38% at 50% 22%, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.44) 72%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, #FFFFFF 0%, #F5F7FB 30%, #E4E9F2 66%, #D4DBE6 90%, #EEF2F9 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 1px rgba(14, 50, 114, 0.18), 0 1px 2px rgba(8, 34, 84, 0.44) !important;
+  transform: translateX(16px) !important;
+}
+${r} [data-component=switch]:dir(rtl)[data-checked] [data-slot=switch-thumb],
+${r} [data-component=switch]:dir(rtl)[data-checked]:hover:not([data-disabled],[data-readonly]) [data-slot=switch-thumb] {
+  transform: translateX(-16px) !important;
+}
+${r} [data-component=switch]:not([data-readonly]) [data-slot=switch-input]:focus-visible ~ [data-slot=switch-control] {
+  outline: 2px solid #4694F2 !important;
+  outline-offset: 1px !important;
 }
 
 /* Full-height recessed Panther grooved silver scrollbar channel on the REAL thumbContainer (so thumb travels 100% top to bottom!) */
