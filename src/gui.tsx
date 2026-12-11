@@ -93,23 +93,39 @@ export default Plugin.define({
         return;
       }
       let cancelled = false;
-      void host
-        .setNativeHidden(wantCustom, { signal: ctx.signal })
-        .then((ok) => {
-          const next = wantCustom && ok;
-          if (!cancelled) {
-            setNativeHidden(next);
-            setRememberedNativeHidden(next);
-          }
-        })
-        .catch(() => {
-          if (!cancelled) {
+      let retryTimer: ReturnType<typeof setTimeout> | undefined;
+      const syncNativeControls = (attempt: number) => {
+        void host
+          .setNativeHidden(wantCustom, { signal: ctx.signal })
+          .then((ok) => {
+            const next = wantCustom && ok;
+            if (!cancelled) {
+              setNativeHidden(next);
+              setRememberedNativeHidden(next);
+            }
+          })
+          .catch(() => {
+            if (cancelled || ctx.signal.aborted) return;
+            if (attempt < 1) {
+              retryTimer = setTimeout(() => {
+                retryTimer = undefined;
+                if (!cancelled && !ctx.signal.aborted) {
+                  syncNativeControls(attempt + 1);
+                }
+              }, 250);
+              return;
+            }
             setNativeHidden(false);
             setRememberedNativeHidden(false);
-          }
-        });
+          });
+      };
+      syncNativeControls(0);
       onCleanup(() => {
         cancelled = true;
+        if (retryTimer !== undefined) {
+          clearTimeout(retryTimer);
+          retryTimer = undefined;
+        }
       });
     });
 

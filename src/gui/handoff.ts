@@ -14,24 +14,41 @@ interface SharedHandoffState {
 }
 
 function getSharedState(): SharedHandoffState {
-  const g = globalThis as Record<symbol, SharedHandoffState | undefined>;
-  let state = g[HANDOFF_GLOBAL_KEY];
-  if (!state) {
-    const initialMode =
-      typeof document !== "undefined" &&
-      document.documentElement.dataset.colorScheme === "light"
-        ? "light"
-        : "dark";
-    state = {
+  const g = globalThis as Record<symbol, unknown>;
+  const existing = g[HANDOFF_GLOBAL_KEY] as
+    | (Partial<SharedHandoffState> & { hostColorScheme?: unknown })
+    | undefined;
+  const fallbackFromDom: "light" | "dark" =
+    typeof document !== "undefined" &&
+    document.documentElement.dataset.colorScheme === "light"
+      ? "light"
+      : "dark";
+
+  if (!existing || typeof existing !== "object") {
+    const fresh: SharedHandoffState = {
       timer: undefined,
       handoffObserver: undefined,
-      fallbackHostMode: initialMode,
+      fallbackHostMode: fallbackFromDom,
       skinId: undefined,
       scheme: undefined,
     };
-    g[HANDOFF_GLOBAL_KEY] = state;
+    g[HANDOFF_GLOBAL_KEY] = fresh;
+    return fresh;
   }
-  return state;
+
+  // Normalize state created by older plugin revisions in-place so active handoff timers
+  // and observers from the outgoing bundle are still cancelled cleanly on reload.
+  if (
+    existing.fallbackHostMode !== "light" &&
+    existing.fallbackHostMode !== "dark"
+  ) {
+    existing.fallbackHostMode =
+      existing.hostColorScheme === "light" ||
+      existing.hostColorScheme === "dark"
+        ? existing.hostColorScheme
+        : fallbackFromDom;
+  }
+  return existing as SharedHandoffState;
 }
 
 function clearHandoffTimer(state: SharedHandoffState): void {
